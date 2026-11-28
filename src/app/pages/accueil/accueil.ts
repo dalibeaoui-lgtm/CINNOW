@@ -50,8 +50,11 @@ export class Accueil {
   protected readonly aLAffiche = computed(() =>
     this.films().filter((film) => film.statut === 'a-l-affiche'),
   );
+  // Prochaines sorties, de la plus proche à la plus lointaine (dates AAAA-MM-JJ : l'ordre du texte suffit)
   protected readonly prochainement = computed(() =>
-    this.films().filter((film) => film.statut === 'prochainement'),
+    this.films()
+      .filter((film) => film.statut === 'prochainement')
+      .sort((a, b) => a.dateSortie.localeCompare(b.dateSortie)),
   );
 
   private readonly slidesHtml = viewChildren<ElementRef<HTMLElement>>('slide');

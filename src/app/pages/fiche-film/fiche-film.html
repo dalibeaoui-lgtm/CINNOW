@@ -46,16 +46,19 @@
       <p class="entete__realisateur">
         {{ 'fiche.unFilmDe' | t }} <strong>{{ film.realisateur }}</strong>
       </p>
-      <p class="entete__note">
-        <span
-          class="etoiles"
-          role="img"
-          [attr.aria-label]="'commun.surCinq' | t: { n: formaterNote(film.note) }"
-        >
-          {{ etoiles(film.note) }}
-        </span>
-        {{ formaterNote(film.note) }} / 5
-      </p>
+      <!-- Pas de note pour un film pas encore sorti -->
+      @if (film.note !== undefined) {
+        <p class="entete__note">
+          <span
+            class="etoiles"
+            role="img"
+            [attr.aria-label]="'commun.surCinq' | t: { n: formaterNote(film.note) }"
+          >
+            {{ etoiles(film.note) }}
+          </span>
+          {{ formaterNote(film.note) }} / 5
+        </p>
+      }
       @if (enSalle()) {
         <button
           class="bouton bouton--plein"
@@ -73,7 +76,7 @@
     @if (enSalle()) {
       <div class="section__entete">
         <h2 id="titre-seances" class="grand-titre">{{ 'fiche.seances' | t }}</h2>
-        <p class="etiquette">{{ 'commun.salle' | t: { n: film.id } }}</p>
+        <p class="etiquette">{{ 'commun.salle' | t: { n: salle() } }}</p>
       </div>
 
       <div class="jours" [attr.aria-label]="'fiche.choisirJour' | t">

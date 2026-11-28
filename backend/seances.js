@@ -1,10 +1,14 @@
 // Programme des séances, calculé à partir de la date du jour.
 //
-// Chaque film à l'affiche passe 3 fois par jour, dans sa propre salle, des 30 derniers jours
-// aux 7 prochains. Toutes les places sont libres au départ : les seules places occupées sont
-// celles réservées sur le site (stockage/reservations.json).
+// Chaque film à l'affiche passe 3 fois par jour, des 30 derniers jours aux 7 prochains, toujours dans
+// la même salle. Le cinéma a NB_SALLES salles : les films se les partagent (1er film → salle 1,
+// 2e → salle 2…, 11e → de nouveau salle 1). Toutes les places sont libres au départ : les seules
+// places occupées sont celles réservées sur le site (stockage/reservations.json).
 
 import { lireDonnees, lireListe } from './stockage.js';
+
+// Nombre de salles du cinéma (affiché sur la page À propos)
+export const NB_SALLES = 10;
 
 const PROGRAMMES = [
   [
@@ -51,7 +55,15 @@ export function toutesLesSeances() {
   const reservations = lireListe('reservations');
   const seances = [];
 
-  for (const film of films.filter((f) => f.statut === 'a-l-affiche')) {
+  films
+    .filter((f) => f.statut === 'a-l-affiche')
+    .forEach((film, rang) => {
+      ajouterSeances(film, (rang % NB_SALLES) + 1);
+    });
+  return seances;
+
+  // Les séances d'un film, dans sa salle
+  function ajouterSeances(film, salle) {
     for (let jour = -30; jour < 7; jour++) {
       const date = new Date();
       date.setDate(date.getDate() + jour);
@@ -65,14 +77,13 @@ export function toutesLesSeances() {
           date: aaaammjj,
           heure,
           version,
-          salle: film.id,
+          salle,
           // Places prises = celles des réservations faites sur le site pour cette séance
           placesOccupees: reservations.filter((r) => r.seanceId === id).flatMap((r) => r.places),
         });
       }
     }
   }
-  return seances;
 }
 
 export function trouverSeance(id) {

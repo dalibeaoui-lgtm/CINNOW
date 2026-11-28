@@ -10,7 +10,7 @@ export interface Film {
   photo?: string; // grande photo horizontale (haut de la fiche film, slides de l'accueil)
   aLaUne?: boolean; // true : le film a une slide plein écran en haut de l'accueil (il lui faut une photo)
   bandeAnnonce: string; // lien de la vidéo
-  note: number; // note moyenne sur 5
+  note?: number; // note moyenne sur 5 (absente pour un film pas encore sorti : pas encore de notes)
   statut: 'a-l-affiche' | 'prochainement';
   dateSortie: string; // format AAAA-MM-JJ
   // Textes en anglais (envoyés par le serveur). Le site les utilise quand la langue est l'anglais.

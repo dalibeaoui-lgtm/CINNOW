@@ -180,7 +180,8 @@
         "synopsis": "Superman searches for his place between his Kryptonian origins and his human family.",
         "genre": "Action"
       }
-    }
+    },
+    "photo": "images/hero/superman.webp"
   },
   {
     "id": 10,
@@ -300,6 +301,455 @@
       "en": {
         "synopsis": "In 1630s New England, a banished settler family moves to the edge of a forest where an evil presence lurks. Back in cinemas.",
         "genre": "Horror"
+      }
+    }
+  },
+  {
+    "id": 16,
+    "titre": "Vaiana : la légende du bout du monde",
+    "realisateur": "Thomas Kail",
+    "duree": 115,
+    "genre": "Aventure",
+    "synopsis": "Appelée par l’océan, la jeune Vaiana quitte pour la première fois son île de Motunui et prend la mer avec le demi-dieu Maui pour sauver son peuple.",
+    "affiche": "images/affiches/moana.webp",
+    "photo": "images/hero/moana.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=n7f6hlKsxxo",
+    "note": 3.7,
+    "statut": "a-l-affiche",
+    "dateSortie": "2026-07-08",
+    "traductions": {
+      "en": {
+        "titre": "Moana",
+        "synopsis": "Answering the Ocean’s call, young Moana sails beyond her island’s reef for the first time with the demigod Maui to save her people.",
+        "genre": "Adventure"
+      }
+    }
+  },
+  {
+    "id": 17,
+    "titre": "Minecraft, le film",
+    "realisateur": "Jared Hess",
+    "duree": 101,
+    "genre": "Aventure",
+    "synopsis": "Quatre marginaux sont aspirés par un portail dans l’Overworld, un monde cubique où tout se construit. Pour rentrer chez eux, ils devront le maîtriser avec l’aide de Steve.",
+    "affiche": "images/affiches/minecraft.webp",
+    "photo": "images/hero/minecraft.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=wJO_vIDZn-I",
+    "note": 3.1,
+    "statut": "a-l-affiche",
+    "dateSortie": "2025-03-31",
+    "traductions": {
+      "en": {
+        "titre": "A Minecraft Movie",
+        "synopsis": "Four misfits are pulled through a portal into the Overworld, a cubic world built on imagination, and must master it with the help of expert crafter Steve to get home.",
+        "genre": "Adventure"
+      }
+    }
+  },
+  {
+    "id": 18,
+    "titre": "Avengers : Doomsday",
+    "realisateur": "Anthony & Joe Russo",
+    "duree": 165,
+    "genre": "Action",
+    "synopsis": "Des héros venus de trois univers différents se retrouvent sur une trajectoire de collision et affrontent une menace comme ils n’en ont jamais connu.",
+    "affiche": "images/affiches/avengers-doomsday.webp",
+    "photo": "images/hero/avengers-doomsday.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=irVNGjRFZGk",
+    "statut": "prochainement",
+    "dateSortie": "2026-12-16",
+    "traductions": {
+      "en": {
+        "titre": "Avengers: Doomsday",
+        "synopsis": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they have ever encountered.",
+        "genre": "Action"
+      }
+    }
+  },
+  {
+    "id": 19,
+    "titre": "Dune : Troisième partie",
+    "realisateur": "Denis Villeneuve",
+    "duree": 150,
+    "genre": "Science-fiction",
+    "synopsis": "Près de vingt ans après avoir pris le pouvoir, Paul Atréides règne en empereur impitoyable et doit affronter les conséquences de son règne, entre anciens alliés, nouvelles menaces et trahisons.",
+    "affiche": "images/affiches/dune-part-three.webp",
+    "photo": "images/hero/dune-part-three.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=NdvqHc56lE0",
+    "statut": "prochainement",
+    "dateSortie": "2026-12-16",
+    "traductions": {
+      "en": {
+        "titre": "Dune: Part Three",
+        "synopsis": "Nearly two decades after seizing the Imperium, Paul Atreides is a ruthless Emperor who must face the consequences of his reign as old allies return and betrayal lurks in every shadow.",
+        "genre": "Science fiction"
+      }
+    }
+  },
+  {
+    "id": 20,
+    "titre": "La Planète des singes : Le Nouveau Royaume",
+    "realisateur": "Wes Ball",
+    "duree": 145,
+    "genre": "Science-fiction",
+    "synopsis": "Des générations après César, les singes dominent la Terre. Face à un nouveau tyran, un jeune singe entreprend un voyage qui va bouleverser tout ce qu’il croyait savoir.",
+    "affiche": "images/affiches/kingdom-of-the-planet-of-the-apes.webp",
+    "photo": "images/hero/kingdom-of-the-planet-of-the-apes.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=XtFI7SNtVpY",
+    "note": 3.5,
+    "statut": "a-l-affiche",
+    "dateSortie": "2024-05-08",
+    "traductions": {
+      "en": {
+        "titre": "Kingdom of the Planet of the Apes",
+        "synopsis": "Generations after Caesar, apes rule the Earth. As a new tyrant builds his empire, a young ape sets out on a journey that will challenge everything he knows.",
+        "genre": "Science fiction"
+      }
+    }
+  },
+  {
+    "id": 21,
+    "titre": "Thunderbolts*",
+    "realisateur": "Jake Schreier",
+    "duree": 127,
+    "genre": "Action",
+    "synopsis": "Pris au piège, sept marginaux désabusés acceptent une mission dangereuse qui les oblige à affronter les zones les plus sombres de leur passé.",
+    "affiche": "images/affiches/thunderbolts.webp",
+    "photo": "images/hero/thunderbolts.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=-sAOWhvheK8",
+    "note": 3.6,
+    "statut": "a-l-affiche",
+    "dateSortie": "2025-04-30",
+    "traductions": {
+      "en": {
+        "synopsis": "After finding themselves ensnared in a death trap, seven disillusioned castoffs must embark on a dangerous mission that forces them to confront the darkest corners of their pasts.",
+        "genre": "Action"
+      }
+    }
+  },
+  {
+    "id": 22,
+    "titre": "Malfaisante",
+    "realisateur": "Rob Savage",
+    "duree": 93,
+    "genre": "Horreur",
+    "synopsis": "La petite Bela se lie à une présence inquiétante dans sa maison, qui ressemble étrangement à sa propre mère, et bascule dans un monde de plus en plus sombre.",
+    "affiche": "images/affiches/other-mommy.webp",
+    "photo": "images/hero/other-mommy.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=bEpTgowZ1dI",
+    "note": 3.3,
+    "statut": "a-l-affiche",
+    "dateSortie": "2026-10-07",
+    "traductions": {
+      "en": {
+        "titre": "Other Mommy",
+        "synopsis": "Young Bela forms a relationship with a sinister entity in her home that looks uncannily like her own mother, drawing her into an increasingly dark world.",
+        "genre": "Horror"
+      }
+    }
+  },
+  {
+    "id": 23,
+    "titre": "The Uprising",
+    "realisateur": "Paul Greengrass",
+    "duree": 128,
+    "genre": "Historique",
+    "synopsis": "Dans l’Angleterre du XIVe siècle ravagée par la guerre et la peste, un simple paysan déclenche une révolte et unit le peuple contre le roi.",
+    "affiche": "images/affiches/the-uprising.webp",
+    "photo": "images/hero/the-uprising.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=ZVkrhHebz1Q",
+    "note": 3.9,
+    "statut": "a-l-affiche",
+    "dateSortie": "2026-09-10",
+    "traductions": {
+      "en": {
+        "synopsis": "As war and plague devastate 14th-century England, a humble peasant ignites a rebellion, uniting an army of commoners against the King.",
+        "genre": "Historical"
+      }
+    }
+  },
+  {
+    "id": 24,
+    "titre": "Artificial",
+    "realisateur": "Luca Guadagnino",
+    "duree": 140,
+    "genre": "Comédie dramatique",
+    "synopsis": "Novembre 2023 : en pleine ruée vers l’intelligence artificielle, le conseil d’OpenAI renvoie son patron Sam Altman, qui revient cinq jours plus tard. L’histoire vraie d’une semaine qui a secoué la Silicon Valley.",
+    "affiche": "images/affiches/artificial.webp",
+    "photo": "images/hero/artificial.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=ufeJbTNq-BI",
+    "statut": "prochainement",
+    "dateSortie": "2027-01-27",
+    "traductions": {
+      "en": {
+        "synopsis": "November 2023: at the height of the AI boom, the OpenAI board fires CEO Sam Altman, who returns five days later. The true story of a week that shook Silicon Valley.",
+        "genre": "Comedy-drama"
+      }
+    }
+  },
+  {
+    "id": 25,
+    "titre": "Furiosa : une saga Mad Max",
+    "realisateur": "George Miller",
+    "duree": 149,
+    "genre": "Action",
+    "synopsis": "Arrachée à sa terre natale par la horde du seigneur de guerre Dementus, la jeune Furiosa doit survivre dans le désert et trouver le moyen de rentrer chez elle.",
+    "affiche": "images/affiches/furiosa.webp",
+    "photo": "images/hero/furiosa.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=XJMuhwVlca4",
+    "note": 3.7,
+    "statut": "a-l-affiche",
+    "dateSortie": "2024-05-22",
+    "traductions": {
+      "en": {
+        "titre": "Furiosa: A Mad Max Saga",
+        "synopsis": "Snatched from her homeland by the biker horde of the warlord Dementus, young Furiosa must survive the wasteland and find her way home.",
+        "genre": "Action"
+      }
+    }
+  },
+  {
+    "id": 26,
+    "titre": "Heart of the Beast",
+    "realisateur": "David Ayer",
+    "duree": 102,
+    "genre": "Aventure",
+    "synopsis": "Après le crash de son avion, un soldat des forces spéciales et son chien de combat, Odin, se retrouvent perdus dans la nature sauvage de l’Alaska et luttent pour survivre.",
+    "affiche": "images/affiches/heart-of-the-beast.webp",
+    "photo": "images/hero/heart-of-the-beast.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=JFQcDFhNh4o",
+    "note": 4,
+    "statut": "a-l-affiche",
+    "dateSortie": "2026-09-23",
+    "traductions": {
+      "en": {
+        "synopsis": "After a harrowing plane crash, Special Forces officer James Belmont and his combat dog, Odin, are stranded deep in the Alaskan wilderness and must fight to survive.",
+        "genre": "Adventure"
+      }
+    }
+  },
+  {
+    "id": 27,
+    "titre": "Le Robot sauvage",
+    "realisateur": "Chris Sanders",
+    "duree": 102,
+    "genre": "Animation",
+    "synopsis": "Après un naufrage, le robot Roz échoue sur une île sauvage. Pour survivre, il apprend à vivre avec les animaux et adopte un oison orphelin.",
+    "affiche": "images/affiches/the-wild-robot.webp",
+    "photo": "images/hero/the-wild-robot.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=67vbA5ZJdKQ",
+    "note": 4.2,
+    "statut": "a-l-affiche",
+    "dateSortie": "2024-09-12",
+    "traductions": {
+      "en": {
+        "titre": "The Wild Robot",
+        "synopsis": "After a shipwreck, an intelligent robot called Roz is stranded on an uninhabited island. To survive, she bonds with the animals and cares for an orphaned gosling.",
+        "genre": "Animation"
+      }
+    }
+  },
+  {
+    "id": 28,
+    "titre": "Jumanji : Bienvenue dans notre monde",
+    "realisateur": "Jake Kasdan",
+    "duree": 126,
+    "genre": "Aventure",
+    "synopsis": "Nos héros ont déjà réchappé de la jungle de Jumanji, mais cette fois, c’est le jeu qui vient à nous : Jumanji s’échappe de sa console et sème le chaos dans notre monde.",
+    "affiche": "images/affiches/jumanji-open-world.webp",
+    "photo": "images/hero/jumanji-open-world.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=zhApeaHMvfs",
+    "statut": "prochainement",
+    "dateSortie": "2026-12-23",
+    "traductions": {
+      "en": {
+        "titre": "Jumanji: Open World",
+        "synopsis": "Our heroes have escaped the jungles of Jumanji before, but this time the game comes to us, as Jumanji breaks free of its console and unleashes chaos into our world.",
+        "genre": "Adventure"
+      }
+    }
+  },
+  {
+    "id": 29,
+    "titre": "Évanouis",
+    "realisateur": "Zach Cregger",
+    "duree": 128,
+    "genre": "Horreur",
+    "synopsis": "Une nuit, à la même heure, tous les enfants d’une même classe disparaissent, sauf un. Toute une ville cherche qui, ou quoi, est derrière leur disparition.",
+    "affiche": "images/affiches/weapons.webp",
+    "photo": "images/hero/weapons.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=OpThntO9ixc",
+    "note": 3.6,
+    "statut": "a-l-affiche",
+    "dateSortie": "2025-08-04",
+    "traductions": {
+      "en": {
+        "titre": "Weapons",
+        "synopsis": "When all but one child from the same class mysteriously vanish on the same night at exactly the same time, a town is left wondering who, or what, is behind it.",
+        "genre": "Horror"
+      }
+    }
+  },
+  {
+    "id": 30,
+    "titre": "Resident Evil",
+    "realisateur": "Zach Cregger",
+    "duree": 94,
+    "genre": "Horreur",
+    "synopsis": "Une nuit qui tourne au cauchemar : Bryan, simple coursier médical, doit lutter pour sa survie quand tout s’effondre autour de lui.",
+    "affiche": "images/affiches/resident-evil.webp",
+    "photo": "images/hero/resident-evil.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=mNd1gb19A-c",
+    "note": 3.8,
+    "statut": "a-l-affiche",
+    "dateSortie": "2026-09-16",
+    "traductions": {
+      "en": {
+        "synopsis": "Medical courier Bryan unwittingly finds himself fighting for survival as one fateful, horrifying night collapses around him.",
+        "genre": "Horror"
+      }
+    }
+  },
+  {
+    "id": 31,
+    "titre": "Monkey Man",
+    "realisateur": "Dev Patel",
+    "duree": 122,
+    "genre": "Action",
+    "synopsis": "Chaque nuit, masqué en gorille, Kid se fait battre pour quelques billets dans un club de combat clandestin. Jusqu’au jour où il trouve le moyen d’approcher l’élite corrompue qui lui a tout pris.",
+    "affiche": "images/affiches/monkey-man.webp",
+    "photo": "images/hero/monkey-man.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=g8zxiB5Qhsc",
+    "note": 3.4,
+    "statut": "a-l-affiche",
+    "dateSortie": "2024-04-03",
+    "traductions": {
+      "en": {
+        "synopsis": "Every night, wearing a gorilla mask, Kid is beaten for cash in an underground fight club, until he finds a way to reach the corrupt elite who took everything from him.",
+        "genre": "Action"
+      }
+    }
+  },
+  {
+    "id": 32,
+    "titre": "Hope",
+    "realisateur": "Na Hong-jin",
+    "duree": 157,
+    "genre": "Science-fiction",
+    "synopsis": "Dans le village isolé de Hope Harbor, en Corée du Sud, un chef de police et une jeune policière enquêtent sur une mystérieuse créature, et l’affaire prend une ampleur cosmique.",
+    "affiche": "images/affiches/hope.webp",
+    "photo": "images/hero/hope.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=mYRc2Gl7geY",
+    "note": 3.4,
+    "statut": "a-l-affiche",
+    "dateSortie": "2026-07-15",
+    "traductions": {
+      "en": {
+        "synopsis": "In the remote South Korean village of Hope Harbor, a police chief and a young officer investigate a mysterious creature, in a case that escalates into a cosmic tragedy.",
+        "genre": "Science fiction"
+      }
+    }
+  },
+  {
+    "id": 33,
+    "titre": "Conjuring : L’heure du jugement",
+    "realisateur": "Michael Chaves",
+    "duree": 136,
+    "genre": "Horreur",
+    "synopsis": "Les enquêteurs du paranormal Ed et Lorraine Warren affrontent une dernière affaire terrifiante, face à des entités mystérieuses.",
+    "affiche": "images/affiches/the-conjuring-last-rites.webp",
+    "photo": "images/hero/the-conjuring-last-rites.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=bMgfsdYoEEo",
+    "note": 3.5,
+    "statut": "a-l-affiche",
+    "dateSortie": "2025-09-03",
+    "traductions": {
+      "en": {
+        "titre": "The Conjuring: Last Rites",
+        "synopsis": "Paranormal investigators Ed and Lorraine Warren take on one last terrifying case involving mysterious entities.",
+        "genre": "Horror"
+      }
+    }
+  },
+  {
+    "id": 34,
+    "titre": "Sinners",
+    "realisateur": "Ryan Coogler",
+    "duree": 138,
+    "genre": "Horreur",
+    "synopsis": "Pour tourner la page, deux frères jumeaux reviennent dans leur ville natale, où un mal encore plus grand les attend.",
+    "affiche": "images/affiches/sinners.webp",
+    "photo": "images/hero/sinners.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=bKGxHflevuk",
+    "note": 3.8,
+    "statut": "a-l-affiche",
+    "dateSortie": "2025-04-16",
+    "traductions": {
+      "en": {
+        "synopsis": "Trying to leave their troubled lives behind, twin brothers return to their hometown, only to find an even greater evil waiting for them.",
+        "genre": "Horror"
+      }
+    }
+  },
+  {
+    "id": 35,
+    "titre": "Une bataille après l’autre",
+    "realisateur": "Paul Thomas Anderson",
+    "duree": 162,
+    "genre": "Thriller",
+    "synopsis": "Ancien révolutionnaire devenu paranoïaque, Bob vit caché avec sa fille Willa. Quand son vieil ennemi réapparaît et que Willa disparaît, il doit affronter son passé pour la retrouver.",
+    "affiche": "images/affiches/one-battle-after-another.webp",
+    "photo": "images/hero/one-battle-after-another.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=feOQFKv2Lw4",
+    "note": 3.7,
+    "statut": "a-l-affiche",
+    "dateSortie": "2025-09-23",
+    "traductions": {
+      "en": {
+        "titre": "One Battle After Another",
+        "synopsis": "Washed-up revolutionary Bob lives off-grid with his daughter Willa. When his old nemesis resurfaces and she goes missing, he must face his past to find her.",
+        "genre": "Thriller"
+      }
+    }
+  },
+  {
+    "id": 36,
+    "titre": "Supergirl",
+    "realisateur": "Craig Gillespie",
+    "duree": 108,
+    "genre": "Action",
+    "synopsis": "Quand un ennemi impitoyable frappe trop près de chez elle, Kara Zor-El, alias Supergirl, s’allie à une compagne inattendue pour un voyage interstellaire en quête de justice.",
+    "affiche": "images/affiches/supergirl.webp",
+    "photo": "images/hero/supergirl.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=s1-pfiVMKAs",
+    "note": 3.3,
+    "statut": "a-l-affiche",
+    "dateSortie": "2026-06-24",
+    "traductions": {
+      "en": {
+        "synopsis": "When a ruthless adversary strikes too close to home, Kara Zor-El, aka Supergirl, teams up with an unlikely companion on an interstellar journey for justice.",
+        "genre": "Action"
+      }
+    }
+  },
+  {
+    "id": 37,
+    "titre": "Dragons",
+    "realisateur": "Dean DeBlois",
+    "duree": 125,
+    "genre": "Aventure",
+    "synopsis": "Sur l’île de Berk, Vikings et dragons sont ennemis depuis toujours. Le jeune Harold brise la tradition en se liant d’amitié avec Krokmou, un redoutable Furie nocturne.",
+    "affiche": "images/affiches/how-to-train-your-dragon.webp",
+    "photo": "images/hero/how-to-train-your-dragon.webp",
+    "bandeAnnonce": "https://www.youtube.com/watch?v=22w7z_lT6YM",
+    "note": 4,
+    "statut": "a-l-affiche",
+    "dateSortie": "2025-06-06",
+    "traductions": {
+      "en": {
+        "titre": "How to Train Your Dragon",
+        "synopsis": "On the isle of Berk, Vikings and dragons have always been enemies, until young Hiccup befriends Toothless, a feared Night Fury.",
+        "genre": "Adventure"
       }
     }
   }
