@@ -63,6 +63,8 @@ export class FicheFilm {
       .seances()
       .filter((seance) => seance.filmId === this.film()?.id && !seanceEstPassee(seance)),
   );
+  // Salle du film : toutes ses séances ont lieu dans la même (voir backend/seances.js)
+  protected readonly salle = computed(() => this.seances()[0]?.salle);
 
   // Les 7 prochains jours, pour la barre des dates
   protected readonly jours = computed(() =>

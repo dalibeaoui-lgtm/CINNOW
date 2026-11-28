@@ -89,6 +89,9 @@
   grid-auto-columns: min(280px, 70vw);
   gap: 32px;
   overflow-x: auto;
+  // Sans cette ligne, « overflow-x: auto » rend aussi la rangée défilable en hauteur : l'animation
+  // d'apparition des cartes (qui montent depuis le bas) faisait apparaître une barre verticale
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   padding-bottom: 16px;
 
