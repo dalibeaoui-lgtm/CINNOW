@@ -3,10 +3,12 @@
 // Première fois : npm run db:installer (crée les tables et y copie les films, produits…)
 
 import express from 'express';
+import { lireJeton } from './auth.js';
 import { requete } from './db.js';
 import routesAchats from './routes/achats.js';
 import routesAvis from './routes/avis.js';
 import routesCatalogue from './routes/catalogue.js';
+import routesComptes from './routes/comptes.js';
 import routesContact from './routes/contact.js';
 
 const PORT = process.env.PORT ?? 3000;
@@ -24,6 +26,9 @@ app.use((req, res, next) => {
   next();
 });
 
+// Qui fait la requête ? Lit le jeton de connexion (JWT) s'il y en a un → req.utilisateurId
+app.use(lireJeton);
+
 // Pour vérifier que le serveur tourne et qu'il joint la base de données
 app.get('/api/sante', async (req, res) => {
   await requete('select 1');
@@ -33,6 +38,7 @@ app.get('/api/sante', async (req, res) => {
 app.use('/api', routesCatalogue); // /api/films, /api/seances, /api/produits, /api/salle
 app.use('/api', routesAchats); //    /api/reservations, /api/commandes
 app.use('/api/avis', routesAvis); // /api/avis
+app.use('/api/comptes', routesComptes); // /api/comptes/inscription, /connexion, /moi
 app.use('/api/messages', routesContact); // /api/messages (formulaire de contact)
 
 // Adresse inconnue

@@ -11,8 +11,9 @@ Il faut [Node.js](https://nodejs.org) (version 22 ou plus) et une base **Postgre
 utilisons [Neon](https://neon.tech), gratuite, rien à installer).
 
 1. Copier `backend/.env.example` en `backend/.env` et y coller l'adresse de connexion de la base
-   (`DATABASE_URL=postgresql://…`). Ce fichier contient le mot de passe : il n'est **jamais** envoyé
-   sur GitHub (`.gitignore`).
+   (`DATABASE_URL=postgresql://…`), et une clé secrète pour les connexions (`JWT_SECRET=…`, un long
+   texte au hasard). Ce fichier contient des secrets : il n'est **jamais** envoyé sur GitHub
+   (`.gitignore`).
 2. Puis :
 
 ```bash
@@ -29,8 +30,9 @@ npm run lint           # vérifie le code avec ESLint (erreurs, imports inutiles
 npm run format:check   # vérifie la mise en forme avec Prettier
 ```
 
-**Pour tester sans vraies données :** tapez `admin` dans les champs de paiement, et `admin` / `admin`
-pour vous connecter dans « Mon compte ».
+**Pour tester sans vraies données :** tapez `admin` dans les champs de paiement. Dans « Mon compte »,
+le **compte de démonstration** `admin` / `admin` (créé par `npm run db:installer`) a déjà un billet à
+venir et deux séances passées à noter.
 
 ## Choix du framework
 
@@ -54,6 +56,8 @@ Tout est en SCSS, avec la palette de la charte graphique (rapport Objectif 2).
 | TypeScript | 5.9 | Langage du site (JavaScript avec des types vérifiés) |
 | RxJS | 7.8 | Utilisé par Angular pour les requêtes HTTP |
 | Express | 5 | Serveur de l'API (`backend/`) |
+| bcryptjs | 3 | Protège les mots de passe (seule leur empreinte est enregistrée) |
+| jsonwebtoken | 9 | Jetons de connexion (JWT) |
 | PostgreSQL (Neon) + `pg` | 18 / 8 | Base de données, et la librairie qui permet au serveur de lui parler |
 | concurrently | 9 | Lance le site et le serveur avec une seule commande (`npm run dev`) |
 | Vitest + jsdom | 4 / 28 | Tests du site |
@@ -125,14 +129,31 @@ et peut aussi **les modifier ou les supprimer** (affichage, création et mise à
 | GET | `/api/actualites`, `/api/actualites/:id` | Articles des Actualités |
 | POST | `/api/reservations` | Réserver des places (refusé avec le code 409 si une place est déjà prise) |
 | POST | `/api/commandes` | Commander à la boutique |
-| POST | `/api/avis` | Publier un avis (notes de 1 à 5 vérifiées) |
 | POST | `/api/messages` | Envoyer un message depuis la page Contact (champs vérifiés) |
-| DELETE | `/api/reservations/:id` | Annuler une réservation : ses places redeviennent libres (refusé moins de 2 h avant la séance) |
-| PUT | `/api/avis/:id` | Modifier ses notes et son commentaire |
-| DELETE | `/api/avis/:id` | Supprimer son avis |
+| POST | `/api/comptes/inscription` | Créer un compte → renvoie un jeton de connexion |
+| POST | `/api/comptes/connexion` | Se connecter → renvoie un jeton de connexion |
+| GET 🔒 | `/api/comptes/moi` | Son profil, ses billets et ses commandes |
+| PUT 🔒 | `/api/comptes/moi` | Modifier son profil |
+| DELETE 🔒 | `/api/reservations/:id` | Annuler SA réservation : ses places redeviennent libres (refusé moins de 2 h avant la séance) |
+| POST 🔒 | `/api/avis` | Noter un film vu avec SON billet, une fois la séance passée (notes de 1 à 5) |
+| PUT 🔒 | `/api/avis/:id` | Modifier SON avis |
+| DELETE 🔒 | `/api/avis/:id` | Supprimer SON avis |
 
-Pour modifier ou supprimer un avis, le site envoie le numéro du billet de la séance notée : seul son
-propriétaire le connaît. Les avis d'exemple, sans billet, ne peuvent pas être modifiés.
+🔒 : il faut être connecté. On peut réserver et commander sans compte, mais l'achat n'apparaît alors
+dans aucun « Mon compte ».
+
+### Comptes (bcrypt + JWT)
+
+- **bcrypt** : le mot de passe n'est **jamais** enregistré. bcrypt en calcule une « empreinte »
+  (`motdepasse123` → `$2b$10$Xk9…`) impossible à retourner. À la connexion, il compare le mot de
+  passe tapé avec l'empreinte. Même quelqu'un qui lirait la base ne verrait aucun mot de passe.
+- **JWT** : à la connexion, le serveur donne au site un **jeton** signé avec une clé secrète
+  (`JWT_SECRET`), valable 7 jours. Le site l'envoie avec chaque requête (en-tête
+  `Authorization: Bearer …`, ajouté par `services/jeton.ts`). Le serveur vérifie la signature :
+  un jeton modifié ou inventé est refusé (code 401), et le site déconnecte le visiteur.
+- Le serveur vérifie que chaque billet, avis ou profil appartient bien au compte connecté : on ne
+  peut ni annuler la réservation d'un autre, ni modifier son avis, ni noter un film sans billet.
+- Les messages d'erreur ne disent pas si c'est l'e-mail ou le mot de passe qui est faux.
 
 Le serveur **vérifie tout** ce que le site lui envoie et **calcule lui-même les prix** : on ne peut ni
 réserver une place déjà vendue, ni changer un prix en modifiant la page.
@@ -150,6 +171,7 @@ dans `backend/schema.sql` :
 | `commandes`, `commande_articles` | Les commandes de la boutique |
 | `avis` | Les notes et commentaires des spectateurs |
 | `messages` | Les messages de la page Contact |
+| `utilisateurs` | Les comptes : e-mail (unique), empreinte bcrypt du mot de passe, profil. Les réservations, commandes et avis sont reliés au compte qui les a faits |
 
 Deux protections importantes :
 
@@ -163,10 +185,10 @@ Les requêtes sont écrites avec des paramètres (`where id = $1`) : une valeur 
 ne peut jamais être lue comme du code SQL (protection contre l'injection SQL).
 
 Les films et produits se modifient dans `backend/donnees/*.json`, puis `npm run db:installer` les
-recopie dans la base (sans effacer les réservations). Prochaine étape prévue : remplacer la
-connexion simulée par de vrais comptes (JWT + bcrypt).
+recopie dans la base (sans effacer les réservations ni les comptes).
 
-Le compte (profil, liste de billets) et le panier restent gardés dans le navigateur (`localStorage`).
+Seuls le panier de la boutique et le jeton de connexion restent gardés dans le navigateur
+(`localStorage`).
 
 ## Tests
 
@@ -176,13 +198,16 @@ npm run test:api    # tests du serveur (outil de test intégré à Node.js)
 npm run test:tout   # les deux, une seule fois
 ```
 
-- **Site (56 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
+- **Site (65 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
   panier, barre des étapes, QR code, barre de recherche, bouton de langue, menu du téléphone,
-  barre de chargement, formulaire de contact, modification et suppression des avis.
+  barre de chargement, formulaire de contact, modification et suppression des avis, connexion
+  (le mot de passe n'est jamais gardé dans le navigateur) et jeton ajouté aux requêtes.
   Les fichiers de test sont à côté du code qu'ils testent (`*.spec.ts`).
-- **Serveur (16 tests)** : catalogue et actualités, réservations (prix recalculé, **une place ne peut
-  pas être vendue deux fois**, annulation qui libère les places, refusée moins de 2 h avant),
-  avis (modifiables seulement avec le bon billet) et messages de contact refusés quand ils sont invalides.
+- **Serveur (25 tests)** : catalogue et actualités ; comptes (mot de passe enregistré seulement
+  sous forme d'empreinte bcrypt, e-mail unique, mauvais mot de passe et jeton falsifié refusés) ;
+  réservations (prix recalculé, **une place ne peut pas être vendue deux fois**, annulation
+  seulement par son propriétaire, refusée moins de 2 h avant) ; avis (seulement pour un film vu
+  avec son billet, modifiables seulement par leur auteur) ; messages de contact invalides refusés.
   Les tests utilisent une copie temporaire des tables (un schéma `test_…`, effacé à la fin) :
   ils ne touchent pas aux vraies réservations.
 
@@ -236,7 +261,8 @@ Ce qui a été fait pour y arriver :
 cinnow/
 ├── backend/               Serveur Node.js + Express (l'API)
 │   ├── serveur.js         Point de départ : réglages et liste des routes
-│   ├── routes/            Une route par sujet (catalogue, achats, avis, contact)
+│   ├── routes/            Une route par sujet (catalogue, achats, avis, comptes, contact)
+│   ├── auth.js            Jetons de connexion (JWT) : création et vérification
 │   ├── seances.js         Calcul du programme et des places occupées
 │   ├── db.js              Connexion à la base PostgreSQL
 │   ├── schema.sql         Les tables de la base
@@ -261,7 +287,6 @@ cinnow/
 │       ├── directives/    Comportements ajoutés aux balises (apparition au défilement)
 │       ├── services/      Appels à l'API (api, catalogue) et état partagé (compte, panier, avis…)
 │       ├── models/        Forme des données (Film, Seance, Avis, Reservation…)
-│       ├── data/          Billets de démonstration donnés aux nouveaux comptes
 │       ├── i18n/          Traductions : fr.ts, en.ts, langue choisie et filtre « | t »
 │       └── utils/         Petites fonctions (formats de date, prix, durée ; tailles des photos ;
 │                          stockage ; mode test)

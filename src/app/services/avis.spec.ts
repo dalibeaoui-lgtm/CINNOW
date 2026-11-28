@@ -33,7 +33,7 @@ describe('services/AvisService', () => {
     service.tous.set([avis(1, 2), avis(2, 5)]);
   });
 
-  it('modifie un avis et envoie le numéro du billet comme preuve', async () => {
+  it('modifie un avis et affiche aussitôt la nouvelle version', async () => {
     await service.modifier(service.tous()[0], {
       noteFilm: 5,
       noteService: 5,
@@ -43,7 +43,6 @@ describe('services/AvisService', () => {
       noteFilm: 5,
       noteService: 5,
       commentaire: 'Revu : génial',
-      billetId: 10,
     });
     expect(service.tous()[0]).toMatchObject({
       id: 1,
@@ -56,7 +55,7 @@ describe('services/AvisService', () => {
 
   it('retire un avis supprimé de la liste', async () => {
     await service.supprimer(service.tous()[1]);
-    expect(fausseApi.supprimerAvis).toHaveBeenCalledWith(2, 20);
+    expect(fausseApi.supprimerAvis).toHaveBeenCalledWith(2);
     expect(service.tous().map((a) => a.id)).toEqual([1]);
   });
 
