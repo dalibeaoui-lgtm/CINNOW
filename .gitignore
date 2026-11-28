@@ -46,3 +46,8 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Mots de passe et adresses secrètes (base de données…) : jamais sur GitHub
+.env
+*.env
+!.env.example

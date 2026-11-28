@@ -1,19 +1,24 @@
 // Tests de l'API (outil de test intégré à Node.js, aucune dépendance à installer).
 // Lancement : npm test (dans le dossier backend)
 //
-// Le serveur est démarré sur un port libre, avec un dossier de stockage temporaire :
-// les réservations faites pendant les tests ne se mélangent pas aux vraies.
+// Les tests utilisent la vraie base Neon, mais dans un SCHÉMA À PART (« test_… ») : une copie des
+// tables, remplie avec les films et produits, puis effacée à la fin. Les réservations faites
+// pendant les tests ne se mélangent donc jamais aux vraies.
 
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { spawn, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
 const PORT = 3998;
 const API = `http://localhost:${PORT}/api`;
-const stockage = mkdtempSync(join(tmpdir(), 'cinnow-tests-'));
+const SCHEMA = `test_${Date.now()}`;
+const dossier = join(import.meta.dirname, '..');
+const env = { ...process.env, PORT: String(PORT), CINNOW_SCHEMA: SCHEMA };
+
+// db.js lit CINNOW_SCHEMA au chargement : on le règle avant de l'importer
+process.env.CINNOW_SCHEMA = SCHEMA;
+const { pool, requete } = await import('../db.js');
 let serveur;
 
 const post = (chemin, corps) =>
@@ -24,13 +29,13 @@ const post = (chemin, corps) =>
   });
 
 before(async () => {
-  serveur = spawn(process.execPath, ['serveur.js'], {
-    cwd: join(import.meta.dirname, '..'),
-    env: { ...process.env, PORT: String(PORT), CINNOW_STOCKAGE: stockage },
-    stdio: 'ignore',
-  });
-  // On attend que le serveur réponde
-  for (let i = 0; i < 50; i++) {
+  // 1. Crée le schéma de test et ses tables (le même installateur que pour la vraie base)
+  const installation = spawnSync(process.execPath, ['installer.js'], { cwd: dossier, env });
+  if (installation.status !== 0) throw new Error(String(installation.stderr));
+
+  // 2. Démarre le serveur sur ce schéma, puis attend qu'il réponde
+  serveur = spawn(process.execPath, ['serveur.js'], { cwd: dossier, env, stdio: 'ignore' });
+  for (let i = 0; i < 100; i++) {
     try {
       if ((await fetch(`${API}/sante`)).ok) return;
     } catch {
@@ -40,9 +45,10 @@ before(async () => {
   throw new Error('Le serveur ne démarre pas');
 });
 
-after(() => {
+after(async () => {
   serveur?.kill();
-  rmSync(stockage, { recursive: true, force: true });
+  await requete(`drop schema if exists ${SCHEMA} cascade`);
+  await pool.end();
 });
 
 // Une séance future et une place libre, pour les tests de réservation
@@ -145,14 +151,13 @@ describe('Réservations', () => {
   });
 
   it('refuse d’annuler moins de 2 h avant la séance (409)', async () => {
-    // Réservation écrite directement dans le stockage, pour une séance d'hier (impossible à créer par l'API)
+    // Réservation écrite directement dans la base, pour une séance d'hier (impossible à créer par l'API)
     const seances = await (await fetch(`${API}/seances?filmId=1`)).json();
     const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
     const passee = seances.find((s) => s.date === hier);
-    writeFileSync(
-      join(stockage, 'reservations.json'),
-      JSON.stringify([{ id: 42, seanceId: passee.id, places: ['A9'], snacks: [], total: 12 }]),
-    );
+    await requete('insert into reservations (id, seance_id, total) values (42, $1, 12)', [
+      passee.id,
+    ]);
     assert.equal((await fetch(`${API}/reservations/42`, { method: 'DELETE' })).status, 409);
   });
 });
