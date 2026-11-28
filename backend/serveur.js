@@ -1,7 +1,9 @@
-// Serveur de l'API CINNOW (Node.js + Express).
+// Serveur de l'API CINNOW (Node.js + Express), relié à la base PostgreSQL (Neon).
 // Lancement : npm start (dans ce dossier), puis http://localhost:3000/api/films
+// Première fois : npm run db:installer (crée les tables et y copie les films, produits…)
 
 import express from 'express';
+import { requete } from './db.js';
 import routesAchats from './routes/achats.js';
 import routesAvis from './routes/avis.js';
 import routesCatalogue from './routes/catalogue.js';
@@ -22,8 +24,11 @@ app.use((req, res, next) => {
   next();
 });
 
-// Pour vérifier que le serveur tourne
-app.get('/api/sante', (req, res) => res.json({ ok: true }));
+// Pour vérifier que le serveur tourne et qu'il joint la base de données
+app.get('/api/sante', async (req, res) => {
+  await requete('select 1');
+  res.json({ ok: true, base: 'connectée' });
+});
 
 app.use('/api', routesCatalogue); // /api/films, /api/seances, /api/produits, /api/salle
 app.use('/api', routesAchats); //    /api/reservations, /api/commandes
@@ -41,6 +46,14 @@ app.use((erreur, req, res, next) => {
   res.status(500).json({ message: 'Erreur interne du serveur.' });
 });
 
-app.listen(PORT, () => {
-  console.log(`API CINNOW prête sur http://localhost:${PORT}/api`);
-});
+// On vérifie la base avant d'accepter des visiteurs : un message clair plutôt qu'une erreur plus tard
+try {
+  const [{ films }] = await requete('select count(*)::int as films from films');
+  app.listen(PORT, () => {
+    console.log(`API CINNOW prête sur http://localhost:${PORT}/api (base : ${films} films)`);
+  });
+} catch (erreur) {
+  console.error('Impossible de joindre la base de données :', erreur.message);
+  console.error('Vérifiez backend/.env (DATABASE_URL), puis lancez « npm run db:installer ».');
+  process.exit(1);
+}

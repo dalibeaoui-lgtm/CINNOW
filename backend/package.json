@@ -1,19 +1,22 @@
 {
   "name": "cinnow-backend",
   "version": "1.0.0",
-  "description": "API REST du site CINNOW : films, séances, places, snacks, avis, réservations et commandes",
+  "description": "API REST du site CINNOW (Node.js + Express + PostgreSQL) : films, séances, places, snacks, avis, réservations et commandes",
   "private": true,
   "type": "module",
   "main": "serveur.js",
   "scripts": {
-    "start": "node serveur.js",
-    "dev": "node --watch serveur.js",
-    "test": "node --test"
+    "start": "node --env-file-if-exists=.env serveur.js",
+    "dev": "node --env-file-if-exists=.env --watch serveur.js",
+    "db:installer": "node --env-file-if-exists=.env installer.js",
+    "db:reinitialiser": "node --env-file-if-exists=.env installer.js --reinitialiser",
+    "test": "node --env-file-if-exists=.env --test"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "pg": "^8.23.1"
   }
 }

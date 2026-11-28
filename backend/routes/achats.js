@@ -3,17 +3,29 @@
 // Le navigateur envoie seulement CE QU'IL VEUT (séance, places, produits et quantités).
 // Le serveur vérifie que c'est possible et calcule lui-même le prix : impossible de payer
 // 1 DT en modifiant la page, ni de réserver une place déjà prise.
+//
+// Chaque achat est enregistré dans une TRANSACTION (tout ou rien) : une réservation, ses places et
+// ses snacks sont enregistrés ensemble, ou pas du tout si une étape échoue.
 
 import { Router } from 'express';
-import { estPassee, trouverSeance, versAAAAMMJJ } from '../seances.js';
-import { ajouter, lireDonnees, lireListe, retirer } from '../stockage.js';
+import { requete, transaction } from '../db.js';
+import { estPassee, trouverSeance } from '../seances.js';
+import { lireSalle } from './catalogue.js';
 
 const routeur = Router();
 
+// Code d'erreur de PostgreSQL quand une valeur unique existe déjà (ici : une place déjà vendue)
+const DEJA_EXISTANT = '23505';
+
 // [{ produitId: 2, quantite: 1 }] → [{ produit: {…}, quantite: 1 }], ou un message d'erreur
-function lireArticles(articles, categoriesPermises) {
+async function lireArticles(articles, categoriesPermises) {
   if (!Array.isArray(articles)) return { erreur: 'La liste des articles est invalide.' };
-  const produits = lireDonnees('produits');
+  const ids = articles.map((a) => a?.produitId).filter(Number.isInteger);
+  const produits = await requete(
+    `select id, nom, description, prix, categorie, image, traductions
+     from produits where id = any($1::int[])`,
+    [ids],
+  );
   const lignes = [];
 
   for (const { produitId, quantite } of articles) {
@@ -24,6 +36,9 @@ function lireArticles(articles, categoriesPermises) {
     if (!Number.isInteger(quantite) || quantite < 1 || quantite > 10) {
       return { erreur: `Quantité invalide pour « ${produit.nom} » (1 à 10).` };
     }
+    if (lignes.some((l) => l.produit.id === produitId)) {
+      return { erreur: `« ${produit.nom} » apparaît deux fois.` };
+    }
     lignes.push({ produit, quantite });
   }
   return { lignes };
@@ -32,12 +47,17 @@ function lireArticles(articles, categoriesPermises) {
 const totalArticles = (lignes) =>
   lignes.reduce((somme, l) => somme + l.produit.prix * l.quantite, 0);
 
-// POST /api/reservations  { seanceId, places: ["F7", "F8"], snacks: [{ produitId, quantite }] }
-routeur.post('/reservations', (req, res) => {
-  const { seanceId, places, snacks = [] } = req.body ?? {};
-  const salle = lireDonnees('salle');
+const messagePlacesPrises = (places) =>
+  places.length > 1
+    ? `Désolé, les places ${places.join(', ')} viennent d’être réservées par quelqu’un d’autre.`
+    : `Désolé, la place ${places[0]} vient d’être réservée par quelqu’un d’autre.`;
 
-  const seance = trouverSeance(seanceId);
+// POST /api/reservations  { seanceId, places: ["F7", "F8"], snacks: [{ produitId, quantite }] }
+routeur.post('/reservations', async (req, res) => {
+  const { seanceId, places, snacks = [] } = req.body ?? {};
+  const salle = await lireSalle();
+
+  const seance = await trouverSeance(seanceId);
   if (!seance) return res.status(404).json({ message: 'Séance introuvable.' });
   if (estPassee(seance)) return res.status(410).json({ message: 'Cette séance a déjà commencé.' });
 
@@ -59,61 +79,103 @@ routeur.post('/reservations', (req, res) => {
   if (inconnues.length)
     return res.status(400).json({ message: `Places inconnues : ${inconnues.join(', ')}.` });
 
-  // LA vérification importante : personne d'autre n'a pris ces places entre-temps
+  // Vérification rapide, pour un message clair dans le cas courant
   const dejaPrises = places.filter((p) => seance.placesOccupees.includes(p));
   if (dejaPrises.length) {
-    return res.status(409).json({
-      message: `Désolé, ${dejaPrises.length > 1 ? 'les places' : 'la place'} ${dejaPrises.join(', ')} ${dejaPrises.length > 1 ? 'viennent' : 'vient'} d’être ${dejaPrises.length > 1 ? 'réservées' : 'réservée'} par quelqu’un d’autre.`,
-      placesPrises: dejaPrises,
-    });
+    return res
+      .status(409)
+      .json({ message: messagePlacesPrises(dejaPrises), placesPrises: dejaPrises });
   }
 
-  const { lignes, erreur } = lireArticles(snacks, ['snack', 'boisson']);
+  const { lignes, erreur } = await lireArticles(snacks, ['snack', 'boisson']);
   if (erreur) return res.status(400).json({ message: erreur });
+  const total = places.length * salle.prixPlace + totalArticles(lignes);
 
-  const reservation = ajouter('reservations', {
-    id: Date.now(),
-    seanceId,
-    places,
-    snacks: lignes,
-    total: places.length * salle.prixPlace + totalArticles(lignes),
-  });
-  res.status(201).json(reservation);
+  try {
+    const id = await transaction(async (client) => {
+      const {
+        rows: [reservation],
+      } = await client.query(
+        'insert into reservations (seance_id, total) values ($1, $2) returning id',
+        [seanceId, total],
+      );
+      // LA protection importante : la clé unique (séance, place) de la table. Si quelqu'un a pris
+      // une de ces places entre-temps (même à la même seconde), la base refuse et tout est annulé.
+      await client.query(
+        `insert into places_reservees (seance_id, place, reservation_id)
+         select $1, unnest($2::text[]), $3`,
+        [seanceId, places, reservation.id],
+      );
+      for (const { produit, quantite } of lignes) {
+        await client.query(
+          `insert into reservation_snacks (reservation_id, produit_id, quantite, prix_unitaire)
+           values ($1, $2, $3, $4)`,
+          [reservation.id, produit.id, quantite, produit.prix],
+        );
+      }
+      return reservation.id;
+    });
+    res.status(201).json({ id, seanceId, places, snacks: lignes, total });
+  } catch (erreurBase) {
+    if (erreurBase.code !== DEJA_EXISTANT) throw erreurBase;
+    const prises = (
+      await requete(
+        'select place from places_reservees where seance_id = $1 and place = any($2::text[])',
+        [seanceId, places],
+      )
+    ).map((p) => p.place);
+    res.status(409).json({ message: messagePlacesPrises(prises), placesPrises: prises });
+  }
 });
 
 // DELETE /api/reservations/1794572173278 → annule la réservation : ses places redeviennent libres.
 // Possible jusqu'à 2 h avant la séance (règle affichée sur le site : confirmation, FAQ).
 const DELAI_ANNULATION_MS = 2 * 60 * 60 * 1000;
 
-routeur.delete('/reservations/:id', (req, res) => {
-  const reservation = lireListe('reservations').find((r) => r.id === Number(req.params.id));
+routeur.delete('/reservations/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  const [reservation] = Number.isSafeInteger(id)
+    ? await requete(
+        `select r.id, r.total, s.date, s.heure
+         from reservations r join seances s on s.id = r.seance_id where r.id = $1`,
+        [id],
+      )
+    : [];
   if (!reservation) return res.status(404).json({ message: 'Réservation introuvable.' });
 
-  const seance = trouverSeance(reservation.seanceId);
   // new Date('2026-11-20T15:00') : date et heure locales du serveur
-  if (seance && new Date(`${seance.date}T${seance.heure}`) - Date.now() < DELAI_ANNULATION_MS) {
+  if (new Date(`${reservation.date}T${reservation.heure}`) - Date.now() < DELAI_ANNULATION_MS) {
     return res
       .status(409)
       .json({ message: 'Trop tard : une réservation s’annule au plus tard 2 h avant la séance.' });
   }
 
-  retirer('reservations', reservation.id);
+  // « on delete cascade » : ses places et ses snacks sont supprimés avec elle
+  await requete('delete from reservations where id = $1', [reservation.id]);
   res.json({ annulee: reservation.id, rembourse: reservation.total });
 });
 
 // POST /api/commandes  { articles: [{ produitId, quantite }] }
-routeur.post('/commandes', (req, res) => {
-  const { lignes, erreur } = lireArticles(req.body?.articles);
+routeur.post('/commandes', async (req, res) => {
+  const { lignes, erreur } = await lireArticles(req.body?.articles);
   if (erreur) return res.status(400).json({ message: erreur });
   if (!lignes.length) return res.status(400).json({ message: 'Le panier est vide.' });
+  const total = totalArticles(lignes);
 
-  const commande = ajouter('commandes', {
-    id: Date.now(),
-    articles: lignes,
-    total: totalArticles(lignes),
-    date: versAAAAMMJJ(new Date()),
+  const commande = await transaction(async (client) => {
+    const {
+      rows: [ligne],
+    } = await client.query('insert into commandes (total) values ($1) returning id, date', [total]);
+    for (const { produit, quantite } of lignes) {
+      await client.query(
+        `insert into commande_articles (commande_id, produit_id, quantite, prix_unitaire)
+         values ($1, $2, $3, $4)`,
+        [ligne.id, produit.id, quantite, produit.prix],
+      );
+    }
+    return ligne;
   });
-  res.status(201).json(commande);
+  res.status(201).json({ id: commande.id, articles: lignes, total, date: commande.date });
 });
 
 export default routeur;

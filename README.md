@@ -7,11 +7,18 @@ Projet Web — SUP'COM, Groupe 5 : Mouhamed Ali BEAOUI, Ghassen BENKAJI.
 
 ## Lancer le projet
 
-Il faut [Node.js](https://nodejs.org) (version 20 ou plus).
+Il faut [Node.js](https://nodejs.org) (version 22 ou plus) et une base **PostgreSQL** (nous
+utilisons [Neon](https://neon.tech), gratuite, rien à installer).
+
+1. Copier `backend/.env.example` en `backend/.env` et y coller l'adresse de connexion de la base
+   (`DATABASE_URL=postgresql://…`). Ce fichier contient le mot de passe : il n'est **jamais** envoyé
+   sur GitHub (`.gitignore`).
+2. Puis :
 
 ```bash
-npm install     # installe les dépendances du site ET du serveur (une seule fois)
-npm run dev     # lance le serveur (port 3000) et le site (http://localhost:4200) ensemble
+npm install            # installe les dépendances du site ET du serveur (une seule fois)
+npm run db:installer   # crée les tables et y copie les films, produits… (une fois, puis après chaque modification de backend/donnees/)
+npm run dev            # lance le serveur (port 3000) et le site (http://localhost:4200) ensemble
 ```
 
 On peut aussi les lancer séparément, dans deux terminaux : `npm run api` puis `npm start`.
@@ -36,8 +43,8 @@ pour vous connecter dans « Mon compte ».
 
 Tout est en SCSS, avec la palette de la charte graphique (rapport Objectif 2).
 
-**Node.js + Express** pour le serveur : le même langage (JavaScript) que le site, et une seule
-dépendance (`express`).
+**Node.js + Express** pour le serveur : le même langage (JavaScript) que le site.
+**PostgreSQL** pour la base de données : les réservations, commandes et avis y sont enregistrés.
 
 ### Dépendances
 
@@ -47,6 +54,7 @@ dépendance (`express`).
 | TypeScript | 5.9 | Langage du site (JavaScript avec des types vérifiés) |
 | RxJS | 7.8 | Utilisé par Angular pour les requêtes HTTP |
 | Express | 5 | Serveur de l'API (`backend/`) |
+| PostgreSQL (Neon) + `pg` | 18 / 8 | Base de données, et la librairie qui permet au serveur de lui parler |
 | concurrently | 9 | Lance le site et le serveur avec une seule commande (`npm run dev`) |
 | Vitest + jsdom | 4 / 28 | Tests du site |
 | Prettier | 3 | Mise en forme automatique du code |
@@ -129,9 +137,34 @@ propriétaire le connaît. Les avis d'exemple, sans billet, ne peuvent pas être
 Le serveur **vérifie tout** ce que le site lui envoie et **calcule lui-même les prix** : on ne peut ni
 réserver une place déjà vendue, ni changer un prix en modifiant la page.
 
-Les données de départ sont dans `backend/donnees/*.json`. Ce que les visiteurs créent est enregistré
-dans `backend/stockage/*.json` (créé au premier lancement, non envoyé sur GitHub). Prochaine étape
-prévue : remplacer ces fichiers par PostgreSQL, et la connexion simulée par JWT + bcrypt.
+### Base de données (PostgreSQL)
+
+Toutes les données sont dans une base **PostgreSQL** hébergée chez Neon. Les tables sont décrites
+dans `backend/schema.sql` :
+
+| Table | Contenu |
+|---|---|
+| `films`, `produits`, `actualites`, `salle` | Le catalogue (copié depuis `backend/donnees/*.json` par `npm run db:installer`) |
+| `seances` | Le programme : 3 séances par jour et par film à l'affiche, dans l'une des 10 salles |
+| `reservations`, `places_reservees`, `reservation_snacks` | Une réservation, ses places et ses snacks |
+| `commandes`, `commande_articles` | Les commandes de la boutique |
+| `avis` | Les notes et commentaires des spectateurs |
+| `messages` | Les messages de la page Contact |
+
+Deux protections importantes :
+
+- **Une place ne peut pas être vendue deux fois**, même si deux personnes cliquent à la même
+  seconde : la table `places_reservees` a une clé unique (séance, place), la base refuse la
+  deuxième et le site affiche « place déjà prise » (code 409).
+- **Tout ou rien (transaction)** : une réservation, ses places et ses snacks sont enregistrés
+  ensemble. Si une étape échoue, rien n'est enregistré.
+
+Les requêtes sont écrites avec des paramètres (`where id = $1`) : une valeur envoyée par un visiteur
+ne peut jamais être lue comme du code SQL (protection contre l'injection SQL).
+
+Les films et produits se modifient dans `backend/donnees/*.json`, puis `npm run db:installer` les
+recopie dans la base (sans effacer les réservations). Prochaine étape prévue : remplacer la
+connexion simulée par de vrais comptes (JWT + bcrypt).
 
 Le compte (profil, liste de billets) et le panier restent gardés dans le navigateur (`localStorage`).
 
@@ -150,7 +183,8 @@ npm run test:tout   # les deux, une seule fois
 - **Serveur (16 tests)** : catalogue et actualités, réservations (prix recalculé, **une place ne peut
   pas être vendue deux fois**, annulation qui libère les places, refusée moins de 2 h avant),
   avis (modifiables seulement avec le bon billet) et messages de contact refusés quand ils sont invalides.
-  Le serveur de test utilise un dossier temporaire : il ne touche pas aux vraies réservations.
+  Les tests utilisent une copie temporaire des tables (un schéma `test_…`, effacé à la fin) :
+  ils ne touchent pas aux vraies réservations.
 
 ## Accessibilité
 
@@ -204,10 +238,12 @@ cinnow/
 │   ├── serveur.js         Point de départ : réglages et liste des routes
 │   ├── routes/            Une route par sujet (catalogue, achats, avis, contact)
 │   ├── seances.js         Calcul du programme et des places occupées
-│   ├── stockage.js        Lecture / écriture des fichiers JSON
+│   ├── db.js              Connexion à la base PostgreSQL
+│   ├── schema.sql         Les tables de la base
+│   ├── installer.js       Crée les tables et y copie les données de départ (npm run db:installer)
+│   ├── .env.example       Modèle du fichier .env (adresse de la base ; le vrai .env n'est pas sur GitHub)
 │   ├── tests/             Tests de l'API
-│   ├── donnees/           Données de départ (films, produits, avis, actualités, salle)
-│   └── stockage/          Réservations, commandes, avis et messages créés (non envoyé sur GitHub)
+│   └── donnees/           Données de départ (films, produits, avis, actualités, salle)
 ├── public/images/         Images du site
 │   ├── affiches/          Affiches verticales des films
 │   ├── hero/              Grandes photos horizontales (1920 px)

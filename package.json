@@ -6,6 +6,7 @@
     "postinstall": "cd backend && npm install --no-audit --no-fund",
     "dev": "concurrently --names api,site --prefix-colors yellow,cyan --kill-others \"npm run api\" \"ng serve\"",
     "api": "npm run dev --prefix backend",
+    "db:installer": "npm run db:installer --prefix backend",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
