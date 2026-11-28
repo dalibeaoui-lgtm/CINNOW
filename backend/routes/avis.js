@@ -1,7 +1,9 @@
-// Avis des spectateurs : lecture, publication, modification et suppression.
+// Avis des spectateurs : lecture (pour tous), publication, modification et suppression (connecté).
 
 import { Router } from 'express';
+import { exigerConnexion } from '../auth.js';
 import { requete, sansVides } from '../db.js';
+import { estPassee } from '../seances.js';
 import { entier } from './catalogue.js';
 
 const routeur = Router();
@@ -23,19 +25,18 @@ function erreurNotes({ noteFilm, noteService, commentaire }) {
   return null;
 }
 
-// Un avis publié sur le site, s'il appartient bien à celui qui le demande.
-// La « preuve » est le numéro du billet de la séance notée, que seul son propriétaire connaît
-// (il est gardé dans son compte). Les avis d'exemple n'ont pas de billet : personne ne peut les modifier.
+// Un avis publié, s'il appartient bien au compte connecté (sinon répond 404 ou 403 et renvoie null).
+// Les avis d'exemple n'appartiennent à aucun compte : personne ne peut les modifier.
 async function avisDuProprietaire(req, res) {
   const id = Number(req.params.id);
   const [avis] = Number.isSafeInteger(id)
-    ? await requete(`select ${COLONNES_AVIS} from avis where id = $1`, [id])
+    ? await requete('select id, utilisateur_id as "utilisateurId" from avis where id = $1', [id])
     : [];
   if (!avis) {
     res.status(404).json({ message: 'Avis introuvable.' });
     return null;
   }
-  if (avis.billetId === null || avis.billetId !== req.body?.billetId) {
+  if (avis.utilisateurId !== req.utilisateurId) {
     res.status(403).json({ message: 'Vous ne pouvez modifier que vos propres avis.' });
     return null;
   }
@@ -53,31 +54,41 @@ routeur.get('/', async (req, res) => {
   res.json(avis.map(sansVides));
 });
 
-// POST /api/avis  { filmId, billetId?, auteur, noteFilm, noteService, commentaire }
-routeur.post('/', async (req, res) => {
-  const { filmId, billetId, auteur, noteFilm, noteService, commentaire = '' } = req.body ?? {};
-
-  // Le serveur vérifie tout : on ne fait jamais confiance à ce qu'envoie le navigateur
-  const [film] = Number.isInteger(filmId)
-    ? await requete('select id from films where id = $1', [filmId])
-    : [];
-  if (!film) return res.status(400).json({ message: 'Ce film n’existe pas.' });
+// POST /api/avis  { filmId, billetId, noteFilm, noteService, commentaire }   (connecté)
+// On ne note que ce qu'on a vu : le billet doit appartenir au compte, être pour ce film,
+// et la séance doit avoir commencé. Le nom de l'auteur vient du compte (« Sarra M. »).
+routeur.post('/', exigerConnexion, async (req, res) => {
+  const { filmId, billetId, noteFilm, noteService, commentaire = '' } = req.body ?? {};
   const erreur = erreurNotes({ noteFilm, noteService, commentaire });
   if (erreur) return res.status(400).json({ message: erreur });
-  if (typeof auteur !== 'string' || !auteur.trim() || auteur.length > 60) {
+
+  const [billet] =
+    Number.isSafeInteger(billetId) && Number.isInteger(filmId)
+      ? await requete(
+          `select s.film_id as "filmId", s.date, s.heure, u.prenom, u.nom
+           from reservations r
+           join seances s on s.id = r.seance_id
+           join utilisateurs u on u.id = r.utilisateur_id
+           where r.id = $1 and r.utilisateur_id = $2`,
+          [billetId, req.utilisateurId],
+        )
+      : [];
+  if (!billet || billet.filmId !== filmId) {
     return res
-      .status(400)
-      .json({ message: 'Le nom de l’auteur est obligatoire (60 caractères maximum).' });
+      .status(403)
+      .json({ message: 'Vous ne pouvez noter que les films vus avec vos billets.' });
   }
-  if (billetId !== undefined && !Number.isSafeInteger(billetId)) {
-    return res.status(400).json({ message: 'Numéro de billet invalide.' });
+  if (!estPassee(billet)) {
+    return res.status(403).json({ message: 'Vous pourrez noter ce film après la séance.' });
   }
+  const auteur = billet.nom ? `${billet.prenom} ${billet.nom.charAt(0)}.` : billet.prenom;
 
   try {
     const [avis] = await requete(
-      `insert into avis (film_id, billet_id, auteur, note_film, note_service, commentaire)
-       values ($1, $2, $3, $4, $5, $6) returning ${COLONNES_AVIS}`,
-      [filmId, billetId ?? null, auteur.trim(), noteFilm, noteService, commentaire.trim()],
+      `insert into avis (film_id, billet_id, utilisateur_id, auteur, note_film, note_service,
+                         commentaire)
+       values ($1, $2, $3, $4, $5, $6, $7) returning ${COLONNES_AVIS}`,
+      [filmId, billetId, req.utilisateurId, auteur, noteFilm, noteService, commentaire.trim()],
     );
     res.status(201).json(sansVides(avis));
   } catch (erreurBase) {
@@ -89,11 +100,11 @@ routeur.post('/', async (req, res) => {
   }
 });
 
-// PUT /api/avis/1794572173278  { billetId, noteFilm, noteService, commentaire } → avis mis à jour
-routeur.put('/:id', async (req, res) => {
+// PUT /api/avis/1795000000042  { noteFilm, noteService, commentaire } → avis mis à jour   (connecté)
+routeur.put('/:id', exigerConnexion, async (req, res) => {
   const avis = await avisDuProprietaire(req, res);
   if (!avis) return;
-  const { noteFilm, noteService, commentaire = '' } = req.body;
+  const { noteFilm, noteService, commentaire = '' } = req.body ?? {};
   const erreur = erreurNotes({ noteFilm, noteService, commentaire });
   if (erreur) return res.status(400).json({ message: erreur });
 
@@ -105,8 +116,8 @@ routeur.put('/:id', async (req, res) => {
   res.json(sansVides(aJour));
 });
 
-// DELETE /api/avis/1794572173278  { billetId }
-routeur.delete('/:id', async (req, res) => {
+// DELETE /api/avis/1795000000042   (connecté)
+routeur.delete('/:id', exigerConnexion, async (req, res) => {
   const avis = await avisDuProprietaire(req, res);
   if (!avis) return;
   await requete('delete from avis where id = $1', [avis.id]);

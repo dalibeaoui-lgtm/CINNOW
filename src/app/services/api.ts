@@ -10,6 +10,20 @@ import { Produit } from '../models/produit';
 import { Reservation } from '../models/reservation';
 import { Salle } from '../models/salle';
 import { Seance } from '../models/seance';
+import { Utilisateur } from '../models/utilisateur';
+
+// Réponse du serveur à la connexion et à l'inscription
+export interface Connexion {
+  jeton: string;
+  utilisateur: Utilisateur;
+}
+
+// « Mon compte » : le profil, les billets et les commandes du compte connecté
+export interface MonCompte {
+  utilisateur: Utilisateur;
+  billets: Reservation[];
+  commandes: Commande[];
+}
 
 // Adresse de l'API. En développement, « ng serve » redirige /api vers http://localhost:3000
 // (voir proxy.conf.json), donc le site et l'API semblent être au même endroit.
@@ -64,28 +78,48 @@ export class Api {
     return firstValueFrom(this.http.post<Commande>(`${API}/commandes`, { articles }));
   }
 
-  publierAvis(avis: Omit<Avis, 'id' | 'date'>) {
+  // Le nom de l'auteur est ajouté par le serveur, à partir du compte connecté
+  publierAvis(
+    avis: Pick<Avis, 'filmId' | 'billetId' | 'noteFilm' | 'noteService' | 'commentaire'>,
+  ) {
     return firstValueFrom(this.http.post<Avis>(`${API}/avis`, avis));
   }
 
+  // ---------- Comptes ----------
+  // Le jeton reçu est ensuite ajouté à chaque requête par l'intercepteur (services/jeton.ts)
+  inscription(infos: { prenom: string; nom: string; email: string; motDePasse: string }) {
+    return firstValueFrom(this.http.post<Connexion>(`${API}/comptes/inscription`, infos));
+  }
+
+  connexion(email: string, motDePasse: string) {
+    return firstValueFrom(
+      this.http.post<Connexion>(`${API}/comptes/connexion`, { email, motDePasse }),
+    );
+  }
+
+  moi() {
+    return firstValueFrom(this.http.get<MonCompte>(`${API}/comptes/moi`));
+  }
+
+  modifierProfil(utilisateur: Utilisateur) {
+    return firstValueFrom(this.http.put<Utilisateur>(`${API}/comptes/moi`, utilisateur));
+  }
+
   // ---------- Mise à jour et suppression ----------
-  // Le serveur libère les places et renvoie le montant remboursé (refuse moins de 2 h avant la séance)
+  // Le serveur libère les places et renvoie le montant remboursé (refuse moins de 2 h avant la séance).
+  // Annuler, modifier ou supprimer : le serveur vérifie avec le jeton que c'est bien le sien.
   annulerReservation(id: number) {
     return firstValueFrom(
       this.http.delete<{ annulee: number; rembourse: number }>(`${API}/reservations/${id}`),
     );
   }
 
-  // billetId : prouve que l'avis est bien le sien (voir backend/routes/avis.js)
-  modifierAvis(
-    id: number,
-    modifications: Pick<Avis, 'noteFilm' | 'noteService' | 'commentaire'> & { billetId: number },
-  ) {
+  modifierAvis(id: number, modifications: Pick<Avis, 'noteFilm' | 'noteService' | 'commentaire'>) {
     return firstValueFrom(this.http.put<Avis>(`${API}/avis/${id}`, modifications));
   }
 
-  supprimerAvis(id: number, billetId: number) {
-    return firstValueFrom(this.http.delete<void>(`${API}/avis/${id}`, { body: { billetId } }));
+  supprimerAvis(id: number) {
+    return firstValueFrom(this.http.delete<void>(`${API}/avis/${id}`));
   }
 
   // Formulaire de la page Contact
@@ -99,6 +133,7 @@ export class Api {
 export function messageErreur(erreur: unknown): string {
   if (erreur instanceof HttpErrorResponse) {
     if (erreur.status === 0 || erreur.status >= 502) return t('err.serveur');
+    if (erreur.status === 401) return t('err.session'); // jeton expiré : déconnecté par l'intercepteur
     if (erreur.status === 409 && Array.isArray(erreur.error?.placesPrises)) {
       return t('err.placesPrises', { places: erreur.error.placesPrises.join(', ') });
     }

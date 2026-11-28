@@ -21,12 +21,17 @@ process.env.CINNOW_SCHEMA = SCHEMA;
 const { pool, requete } = await import('../db.js');
 let serveur;
 
-const post = (chemin, corps) =>
+// Requête vers l'API, avec le jeton de connexion si on en donne un
+const envoyer = (methode, chemin, corps, jeton) =>
   fetch(`${API}${chemin}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(corps),
+    method: methode,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}),
+    },
+    body: corps === undefined ? undefined : JSON.stringify(corps),
   });
+const post = (chemin, corps, jeton) => envoyer('POST', chemin, corps, jeton);
 
 before(async () => {
   // 1. Crée le schéma de test et ses tables (le même installateur que pour la vraie base)
@@ -58,6 +63,37 @@ async function seanceLibre() {
   return seances.find((s) => s.date >= demain);
 }
 
+// Crée un compte neuf et renvoie son jeton de connexion
+let numeroCompte = 0;
+async function nouveauCompte(prenom = 'Sarra', nom = 'Mejri') {
+  const email = `test${++numeroCompte}@exemple.tn`;
+  const reponse = await post('/comptes/inscription', {
+    prenom,
+    nom,
+    email,
+    motDePasse: 'secret123',
+  });
+  assert.equal(reponse.status, 201);
+  return { email, jeton: (await reponse.json()).jeton };
+}
+
+// Un billet d'une séance d'hier (film 1) pour ce compte, écrit directement dans la base :
+// impossible à créer par l'API, qui refuse les séances passées
+async function billetPasse(jeton) {
+  const moi = await (await envoyer('GET', '/comptes/moi', undefined, jeton)).json();
+  const [{ id: utilisateurId }] = await requete('select id from utilisateurs where email = $1', [
+    moi.utilisateur.email,
+  ]);
+  const seances = await (await fetch(`${API}/seances?filmId=1`)).json();
+  const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const passee = seances.find((s) => s.date === hier);
+  const [billet] = await requete(
+    `insert into reservations (seance_id, total, utilisateur_id) values ($1, 12, $2) returning id`,
+    [passee.id, utilisateurId],
+  );
+  return billet.id;
+}
+
 describe('Catalogue', () => {
   it('GET /films renvoie les films avec leurs traductions anglaises', async () => {
     const films = await (await fetch(`${API}/films`)).json();
@@ -82,6 +118,100 @@ describe('Catalogue', () => {
     const seances = await (await fetch(`${API}/seances?filmId=1`)).json();
     assert.ok(seances.length > 0);
     assert.ok(seances.every((s) => s.filmId === 1));
+  });
+});
+
+describe('Comptes (bcrypt + JWT)', () => {
+  it('crée un compte, sans jamais garder le mot de passe en clair', async () => {
+    const { email } = await nouveauCompte();
+    const [{ mot_de_passe }] = await requete(
+      'select mot_de_passe from utilisateurs where email = $1',
+      [email],
+    );
+    assert.match(mot_de_passe, /^\$2[aby]\$10\$/); // empreinte bcrypt
+    assert.ok(!mot_de_passe.includes('secret123'));
+  });
+
+  it('refuse un deuxième compte avec le même e-mail (409)', async () => {
+    const { email } = await nouveauCompte();
+    const reponse = await post('/comptes/inscription', {
+      prenom: 'Autre',
+      email: email.toUpperCase(),
+      motDePasse: 'secret123',
+    });
+    assert.equal(reponse.status, 409);
+  });
+
+  it('refuse un mot de passe trop court', async () => {
+    const reponse = await post('/comptes/inscription', {
+      prenom: 'Sarra',
+      email: 'court@exemple.tn',
+      motDePasse: '123',
+    });
+    assert.equal(reponse.status, 400);
+  });
+
+  it('connecte avec le bon mot de passe seulement', async () => {
+    const { email } = await nouveauCompte();
+    assert.equal((await post('/comptes/connexion', { email, motDePasse: 'faux' })).status, 401);
+    assert.equal(
+      (await post('/comptes/connexion', { email: 'inconnu@exemple.tn', motDePasse: 'x' })).status,
+      401,
+    );
+    const reponse = await post('/comptes/connexion', { email, motDePasse: 'secret123' });
+    assert.equal(reponse.status, 200);
+    const { jeton, utilisateur } = await reponse.json();
+    assert.ok(jeton);
+    assert.equal(utilisateur.email, email);
+    assert.equal(utilisateur.motDePasse, undefined);
+  });
+
+  it('protège « Mon compte » : sans jeton ou avec un jeton falsifié → 401', async () => {
+    const { jeton } = await nouveauCompte();
+    assert.equal((await envoyer('GET', '/comptes/moi')).status, 401);
+    const falsifie = jeton.slice(0, -4) + 'abcd';
+    assert.equal((await envoyer('GET', '/comptes/moi', undefined, falsifie)).status, 401);
+    assert.equal((await envoyer('GET', '/comptes/moi', undefined, jeton)).status, 200);
+  });
+
+  it('range les billets et commandes dans le compte qui les a achetés', async () => {
+    const { jeton } = await nouveauCompte();
+    const seance = await seanceLibre();
+    await post('/reservations', { seanceId: seance.id, places: ['D1'] }, jeton);
+    await post('/commandes', { articles: [{ produitId: 1, quantite: 2 }] }, jeton);
+    const moi = await (await envoyer('GET', '/comptes/moi', undefined, jeton)).json();
+    assert.deepEqual(moi.billets[0].places, ['D1']);
+    assert.equal(moi.commandes[0].total, 15);
+  });
+
+  it('modifie le profil', async () => {
+    const { jeton, email } = await nouveauCompte();
+    const reponse = await envoyer(
+      'PUT',
+      '/comptes/moi',
+      {
+        prenom: 'Sarra',
+        nom: 'M',
+        email,
+        telephone: '+216 20 000 000',
+        versionPreferee: 'VO',
+        newsletter: true,
+      },
+      jeton,
+    );
+    assert.equal(reponse.status, 200);
+    assert.equal((await reponse.json()).versionPreferee, 'VO');
+  });
+
+  it('le compte de démonstration admin / admin existe, avec ses billets', async () => {
+    const reponse = await post('/comptes/connexion', {
+      email: 'admin@cinnow.tn',
+      motDePasse: 'admin',
+    });
+    assert.equal(reponse.status, 200);
+    const { jeton } = await reponse.json();
+    const moi = await (await envoyer('GET', '/comptes/moi', undefined, jeton)).json();
+    assert.equal(moi.billets.length, 3);
   });
 });
 
@@ -132,61 +262,60 @@ describe('Réservations', () => {
     assert.equal(reponse.status, 400);
   });
 
-  it('annule une réservation et libère ses places', async () => {
+  it('annule SA réservation et libère ses places (pas celle d’un autre compte)', async () => {
+    const proprietaire = await nouveauCompte();
+    const autre = await nouveauCompte('Ali', 'B');
     const seance = await seanceLibre();
     const reservation = await (
-      await post('/reservations', { seanceId: seance.id, places: ['G3', 'G4'] })
+      await post('/reservations', { seanceId: seance.id, places: ['G3', 'G4'] }, proprietaire.jeton)
     ).json();
+    const annuler = (jeton) =>
+      envoyer('DELETE', `/reservations/${reservation.id}`, undefined, jeton);
 
-    const reponse = await fetch(`${API}/reservations/${reservation.id}`, { method: 'DELETE' });
+    assert.equal((await annuler()).status, 401); // pas connecté
+    assert.equal((await annuler(autre.jeton)).status, 404); // pas son billet
+
+    const reponse = await annuler(proprietaire.jeton);
     assert.equal(reponse.status, 200);
     assert.equal((await reponse.json()).rembourse, 24);
 
     const aJour = await (await fetch(`${API}/seances/${seance.id}`)).json();
     assert.ok(!aJour.placesOccupees.includes('G3') && !aJour.placesOccupees.includes('G4'));
-    assert.equal(
-      (await fetch(`${API}/reservations/${reservation.id}`, { method: 'DELETE' })).status,
-      404,
-    );
+    assert.equal((await annuler(proprietaire.jeton)).status, 404);
   });
 
   it('refuse d’annuler moins de 2 h avant la séance (409)', async () => {
-    // Réservation écrite directement dans la base, pour une séance d'hier (impossible à créer par l'API)
-    const seances = await (await fetch(`${API}/seances?filmId=1`)).json();
-    const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
-    const passee = seances.find((s) => s.date === hier);
-    await requete('insert into reservations (id, seance_id, total) values (42, $1, 12)', [
-      passee.id,
-    ]);
-    assert.equal((await fetch(`${API}/reservations/42`, { method: 'DELETE' })).status, 409);
+    const { jeton } = await nouveauCompte();
+    const billet = await billetPasse(jeton);
+    assert.equal(
+      (await envoyer('DELETE', `/reservations/${billet}`, undefined, jeton)).status,
+      409,
+    );
   });
 });
 
 describe('Avis et contact', () => {
-  it('modifie puis supprime un avis, seulement avec le bon billet', async () => {
-    const envoyer = (methode, chemin, corps) =>
-      fetch(`${API}${chemin}`, {
-        method: methode,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(corps),
-      });
-    const avis = await (
-      await post('/avis', { filmId: 1, billetId: 777, auteur: 'Test', noteFilm: 2, noteService: 3 })
-    ).json();
+  it('note un film vu avec son billet, puis modifie et supprime son avis', async () => {
+    const { jeton } = await nouveauCompte('Sarra', 'Mejri');
+    const autre = await nouveauCompte('Ali', 'B');
+    const billetId = await billetPasse(jeton);
+    const notes = { filmId: 1, billetId, noteFilm: 2, noteService: 3 };
 
-    // Mauvais billet : refusé
-    assert.equal(
-      (await envoyer('PUT', `/avis/${avis.id}`, { billetId: 1, noteFilm: 5, noteService: 5 }))
-        .status,
-      403,
-    );
+    assert.equal((await post('/avis', notes)).status, 401); // pas connecté
+    assert.equal((await post('/avis', notes, autre.jeton)).status, 403); // billet d'un autre
+    assert.equal((await post('/avis', { ...notes, filmId: 2 }, jeton)).status, 403); // autre film
 
-    const modifie = await envoyer('PUT', `/avis/${avis.id}`, {
-      billetId: 777,
-      noteFilm: 5,
-      noteService: 4,
-      commentaire: ' Revu, excellent ! ',
-    });
+    const publie = await post('/avis', { ...notes, auteur: 'Faux nom' }, jeton);
+    assert.equal(publie.status, 201);
+    const avis = await publie.json();
+    assert.equal(avis.auteur, 'Sarra M.'); // le nom vient du compte, pas de la requête
+    assert.equal((await post('/avis', notes, jeton)).status, 409); // séance déjà notée
+
+    // Modifier l'avis d'un autre : refusé
+    const modif = { noteFilm: 5, noteService: 4, commentaire: ' Revu, excellent ! ' };
+    assert.equal((await envoyer('PUT', `/avis/${avis.id}`, modif, autre.jeton)).status, 403);
+
+    const modifie = await envoyer('PUT', `/avis/${avis.id}`, modif, jeton);
     assert.equal(modifie.status, 200);
     const corps = await modifie.json();
     assert.deepEqual(
@@ -195,17 +324,36 @@ describe('Avis et contact', () => {
     );
 
     assert.equal(
-      (await envoyer('PUT', `/avis/${avis.id}`, { billetId: 777, noteFilm: 0, noteService: 4 }))
-        .status,
+      (await envoyer('PUT', `/avis/${avis.id}`, { noteFilm: 0, noteService: 4 }, jeton)).status,
       400,
     );
-    assert.equal((await envoyer('DELETE', `/avis/${avis.id}`, { billetId: 777 })).status, 204);
+    assert.equal((await envoyer('DELETE', `/avis/${avis.id}`, undefined, jeton)).status, 204);
     const restants = await (await fetch(`${API}/avis`)).json();
     assert.ok(!restants.some((a) => a.id === avis.id));
   });
 
+  it('refuse de noter une séance qui n’a pas encore eu lieu', async () => {
+    const { jeton } = await nouveauCompte();
+    const seance = await seanceLibre();
+    const billet = await (
+      await post('/reservations', { seanceId: seance.id, places: ['F1'] }, jeton)
+    ).json();
+    const reponse = await post(
+      '/avis',
+      { filmId: 1, billetId: billet.id, noteFilm: 4, noteService: 4 },
+      jeton,
+    );
+    assert.equal(reponse.status, 403);
+  });
+
   it('refuse une note en dehors de 1 à 5', async () => {
-    const reponse = await post('/avis', { filmId: 1, auteur: 'Test', noteFilm: 9, noteService: 3 });
+    const { jeton } = await nouveauCompte();
+    const billetId = await billetPasse(jeton);
+    const reponse = await post(
+      '/avis',
+      { filmId: 1, billetId, noteFilm: 9, noteService: 3 },
+      jeton,
+    );
     assert.equal(reponse.status, 400);
   });
 

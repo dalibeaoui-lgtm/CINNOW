@@ -29,6 +29,7 @@ export const en: Record<keyof typeof fr, string> = {
   'err.email': 'This email address is not valid.',
   'err.serveur': 'The CINNOW server is not responding. Check that it is running (npm run dev).',
   'err.generique': 'Something went wrong. Please try again in a moment.',
+  'err.session': 'Your session has expired: log in again in “My account”.',
   'err.placesPrises': 'Sorry, these seats have just been booked by someone else: {places}.',
 
   // ---------- Menu, footer, server banner, tab titles ----------
@@ -335,8 +336,10 @@ export const en: Record<keyof typeof fr, string> = {
   'compte.seConnecter': 'Log in →',
   'compte.creer': 'Create my account →',
   'compte.aide':
-    'Demo version: any email and a 6-character password will do. For a quicker test: admin / admin.',
+    'Your password is never stored in plain text (it is protected with bcrypt). Demo account: admin / admin.',
   'compte.err.prenom': 'Enter your first name.',
+  'compte.err.identifiants': 'Incorrect email or password.',
+  'compte.err.emailPris': 'An account already exists with this email address.',
   'compte.err.prenomObligatoire': 'First name is required.',
   'compte.err.mdp': 'The password must be at least 6 characters long.',
   'compte.err.notes': 'Rate both the film and the service.',

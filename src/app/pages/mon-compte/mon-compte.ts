@@ -51,32 +51,60 @@ export class MonCompte {
   protected readonly email = signal('');
   protected readonly motDePasse = signal('');
   protected readonly erreur = signal('');
+  protected readonly envoiEnCours = signal(false); // connexion ou inscription en route vers le serveur
 
   protected changerMode(mode: 'connexion' | 'inscription'): void {
     this.mode.set(mode);
     this.erreur.set('');
   }
 
-  protected valider(): void {
-    // Mode test : « admin » comme e-mail ouvre le compte admin@cinnow.tn (voir utils/mode-test.ts)
+  // Le serveur vérifie le mot de passe (bcrypt) et renvoie un jeton de connexion (JWT)
+  protected async valider(): Promise<void> {
+    if (this.envoiEnCours()) return;
+    // Compte de démonstration : « admin » / « admin » ouvre le compte admin@cinnow.tn
     const email = estModeTest(this.email()) ? 'admin@cinnow.tn' : this.email().trim().toLowerCase();
-    if (this.mode() === 'inscription' && !this.prenom().trim()) {
+    const motDePasse = estModeTest(this.motDePasse()) ? 'admin' : this.motDePasse();
+    const inscription = this.mode() === 'inscription';
+    if (inscription && !this.prenom().trim()) {
       return this.erreur.set(t('compte.err.prenom'));
     }
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       return this.erreur.set(t('err.email'));
     }
-    if (!estModeTest(this.motDePasse()) && this.motDePasse().length < 6) {
+    if (inscription ? motDePasse.length < 6 : !motDePasse) {
       return this.erreur.set(t('compte.err.mdp'));
     }
 
-    if (this.mode() === 'inscription') {
-      this.compte.inscription(this.prenom().trim(), this.nom().trim(), email);
-    } else {
-      this.compte.connexion(email);
-    }
-    this.motDePasse.set('');
+    this.envoiEnCours.set(true);
     this.erreur.set('');
+    try {
+      if (inscription) {
+        await this.compte.inscription({
+          prenom: this.prenom().trim(),
+          nom: this.nom().trim(),
+          email,
+          motDePasse,
+        });
+      } else {
+        await this.compte.connexion(email, motDePasse);
+      }
+      this.motDePasse.set('');
+    } catch (erreur) {
+      this.erreur.set(this.messageCompte(erreur));
+    } finally {
+      this.envoiEnCours.set(false);
+    }
+  }
+
+  // 401 : mauvais mot de passe ; 409 : e-mail déjà utilisé par un autre compte
+  private messageCompte(erreur: unknown): string {
+    if (erreur instanceof HttpErrorResponse && erreur.status === 401) {
+      return t('compte.err.identifiants');
+    }
+    if (erreur instanceof HttpErrorResponse && erreur.status === 409) {
+      return t('compte.err.emailPris');
+    }
+    return messageErreur(erreur);
   }
 
   // ---------- Onglets ----------
@@ -148,13 +176,7 @@ export class MonCompte {
     this.annulationEnCours.set(true);
     this.erreurAnnulation.set('');
     try {
-      let rembourse = billet.total;
-      try {
-        rembourse = (await this.api.annulerReservation(billet.id)).rembourse;
-      } catch (erreur) {
-        // 404 : billet de démonstration (créé avec le compte, jamais envoyé au serveur) → rien à libérer
-        if (!(erreur instanceof HttpErrorResponse && erreur.status === 404)) throw erreur;
-      }
+      const { rembourse } = await this.api.annulerReservation(billet.id);
       this.compte.retirerBillet(billet.id);
       this.catalogue.actualiserSeance(billet.seanceId); // les places libérées réapparaissent sur le plan
       this.billetAAnnuler.set(null);
@@ -228,8 +250,7 @@ export class MonCompte {
   // Bouton du formulaire : publie un nouvel avis, ou enregistre les modifications d'un avis publié.
   // Dans les 2 cas, le serveur garde l'avis et la fiche du film affiche la nouvelle version.
   protected async envoyerAvis(): Promise<void> {
-    const utilisateur = this.utilisateur();
-    if (!utilisateur) return;
+    if (!this.utilisateur()) return;
     if (!this.noteFilm() || !this.noteService()) {
       return this.erreurAvis.set(t('compte.err.notes'));
     }
@@ -251,10 +272,10 @@ export class MonCompte {
       }
       const aNoter = this.aNoter().find(({ billet }) => billet.id === this.billetANoter());
       if (!aNoter) return;
+      // Le serveur vérifie que ce billet est bien le nôtre, et signe l'avis avec notre nom
       await this.avisService.publier({
         filmId: aNoter.film.id,
         billetId: aNoter.billet.id,
-        auteur: `${utilisateur.prenom}${utilisateur.nom ? ' ' + utilisateur.nom.charAt(0) + '.' : ''}`,
         ...notes,
       });
       this.fermerFormulaire();
@@ -300,23 +321,32 @@ export class MonCompte {
   protected readonly profilNewsletter = linkedSignal(() => this.utilisateur()?.newsletter ?? false);
   protected readonly profilEnregistre = signal(false);
   protected readonly erreurProfil = signal('');
+  protected readonly profilEnCours = signal(false);
 
-  protected enregistrerProfil(): void {
+  protected async enregistrerProfil(): Promise<void> {
+    if (this.profilEnCours()) return;
     const email = this.profilEmail().trim().toLowerCase();
     if (!this.profilPrenom().trim())
       return this.erreurProfil.set(t('compte.err.prenomObligatoire'));
     if (!/^\S+@\S+\.\S+$/.test(email)) return this.erreurProfil.set(t('err.email'));
 
-    this.compte.modifierProfil({
-      prenom: this.profilPrenom().trim(),
-      nom: this.profilNom().trim(),
-      email,
-      telephone: this.profilTelephone().trim(),
-      versionPreferee: this.profilVersion(),
-      newsletter: this.profilNewsletter(),
-    });
+    this.profilEnCours.set(true);
     this.erreurProfil.set('');
-    this.profilEnregistre.set(true);
+    try {
+      await this.compte.modifierProfil({
+        prenom: this.profilPrenom().trim(),
+        nom: this.profilNom().trim(),
+        email,
+        telephone: this.profilTelephone().trim(),
+        versionPreferee: this.profilVersion(),
+        newsletter: this.profilNewsletter(),
+      });
+      this.profilEnregistre.set(true);
+    } catch (erreur) {
+      this.erreurProfil.set(this.messageCompte(erreur));
+    } finally {
+      this.profilEnCours.set(false);
+    }
   }
 
   protected deconnexion(): void {

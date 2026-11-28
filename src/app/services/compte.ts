@@ -1,103 +1,79 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { billetsDeDemo } from '../data/billets-exemple';
-import { Catalogue } from './catalogue';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Commande } from '../models/commande';
 import { Reservation } from '../models/reservation';
 import { Utilisateur } from '../models/utilisateur';
-import { ecrireStockage, lireStockage } from '../utils/stockage';
+import { Api } from './api';
+import { Session } from './session';
 
-// Ce qui est gardé dans le navigateur
-interface DonneesCompte {
-  utilisateur: Utilisateur;
-  billets: Reservation[];
-  commandes?: Commande[]; // « ? » : les comptes créés avant la boutique n'en ont pas
-  connecte: boolean;
-}
-
-// « v2 » : depuis le serveur, les numéros de séance ont changé ; les anciens comptes sont ignorés
-const CLE = 'cinnow-compte-v2';
-
-// Compte du spectateur : connexion, profil et billets.
-// ⚠ Connexion simulée : aucun mot de passe n'est vérifié ni enregistré.
-// Elle sera remplacée par le backend (JWT + bcrypt, voir le rapport, partie 4).
+// Compte du spectateur : connexion, profil, billets et commandes.
+// Tout est gardé par le serveur (base de données) : on retrouve son compte sur n'importe quel
+// appareil. Le mot de passe est vérifié par le serveur (bcrypt), qui renvoie un jeton (JWT).
 @Injectable({ providedIn: 'root' })
 export class Compte {
-  private readonly catalogue = inject(Catalogue);
-  private readonly donnees = signal<DonneesCompte | null>(
-    lireStockage<DonneesCompte | null>(CLE, null),
-  );
+  private readonly api = inject(Api);
+  private readonly session = inject(Session);
 
-  readonly utilisateur = computed(() => {
-    const donnees = this.donnees();
-    return donnees?.connecte ? donnees.utilisateur : null;
-  });
+  readonly utilisateur = computed(() => this.session.donnees()?.utilisateur ?? null);
 
-  readonly billets = computed(() => (this.utilisateur() ? this.donnees()!.billets : []));
-  readonly commandes = computed(() =>
-    this.utilisateur() ? (this.donnees()!.commandes ?? []) : [],
-  );
+  private readonly mesBillets = signal<Reservation[]>([]);
+  private readonly mesCommandes = signal<Commande[]>([]);
+  readonly billets = computed(() => (this.utilisateur() ? this.mesBillets() : []));
+  readonly commandes = computed(() => (this.utilisateur() ? this.mesCommandes() : []));
 
-  constructor() {
-    // À chaque changement, on enregistre le compte dans le navigateur
-    effect(() => ecrireStockage(CLE, this.donnees()));
-  }
-
-  connexion(email: string): void {
-    const donnees = this.donnees();
-    if (donnees && donnees.utilisateur.email === email) {
-      this.donnees.set({ ...donnees, connecte: true });
-    } else {
-      // Compte inconnu : on en crée un, avec un prénom tiré de l'e-mail (« sarra.m@… » → « Sarra »)
-      const prenom = email.split(/[@._-]/)[0];
-      this.creer({ prenom: prenom.charAt(0).toUpperCase() + prenom.slice(1), nom: '', email });
+  // Au démarrage du site et après la connexion : profil, billets et commandes depuis le serveur
+  async charger(): Promise<void> {
+    if (!this.session.jeton()) return;
+    try {
+      const { utilisateur, billets, commandes } = await this.api.moi();
+      this.session.mettreAJour(utilisateur);
+      this.mesBillets.set(billets);
+      this.mesCommandes.set(commandes);
+    } catch {
+      // Jeton expiré : l'intercepteur a déjà déconnecté. Serveur arrêté : on réessaiera plus tard.
     }
   }
 
-  inscription(prenom: string, nom: string, email: string): void {
-    this.creer({ prenom, nom, email });
+  // Les deux lancent une erreur si le serveur refuse (mot de passe faux, e-mail déjà utilisé…)
+  async connexion(email: string, motDePasse: string): Promise<void> {
+    const { jeton, utilisateur } = await this.api.connexion(email, motDePasse);
+    this.session.ouvrir(jeton, utilisateur);
+    await this.charger();
+  }
+
+  async inscription(infos: {
+    prenom: string;
+    nom: string;
+    email: string;
+    motDePasse: string;
+  }): Promise<void> {
+    const { jeton, utilisateur } = await this.api.inscription(infos);
+    this.session.ouvrir(jeton, utilisateur);
+    this.mesBillets.set([]);
+    this.mesCommandes.set([]);
   }
 
   deconnexion(): void {
-    this.donnees.update((donnees) => (donnees ? { ...donnees, connecte: false } : null));
+    this.session.fermer();
+    this.mesBillets.set([]);
+    this.mesCommandes.set([]);
   }
 
-  modifierProfil(utilisateur: Utilisateur): void {
-    this.donnees.update((donnees) => (donnees ? { ...donnees, utilisateur } : null));
+  async modifierProfil(utilisateur: Utilisateur): Promise<void> {
+    this.session.mettreAJour(await this.api.modifierProfil(utilisateur));
   }
 
-  // Après le paiement : range le billet dans « Mes billets » (seulement si quelqu'un est connecté)
+  // Après le paiement : le serveur a déjà relié le billet au compte, on l'affiche tout de suite
   ajouterBillet(billet: Reservation): void {
-    if (!this.utilisateur()) return;
-    this.donnees.update((donnees) =>
-      donnees ? { ...donnees, billets: [billet, ...donnees.billets] } : null,
-    );
+    if (this.utilisateur()) this.mesBillets.update((billets) => [billet, ...billets]);
   }
 
   // Réservation annulée : le billet disparaît de « Mes billets »
   retirerBillet(id: number): void {
-    this.donnees.update((donnees) =>
-      donnees ? { ...donnees, billets: donnees.billets.filter((b) => b.id !== id) } : null,
-    );
+    this.mesBillets.update((billets) => billets.filter((b) => b.id !== id));
   }
 
   // Après le paiement d'une commande de la boutique : la range dans « Mes commandes »
   ajouterCommande(commande: Commande): void {
-    if (!this.utilisateur()) return;
-    this.donnees.update((donnees) =>
-      donnees ? { ...donnees, commandes: [commande, ...(donnees.commandes ?? [])] } : null,
-    );
-  }
-
-  private creer(infos: Pick<Utilisateur, 'prenom' | 'nom' | 'email'>): void {
-    this.donnees.set({
-      utilisateur: { ...infos, telephone: '', versionPreferee: 'peu-importe', newsletter: false },
-      billets: billetsDeDemo(
-        this.catalogue.seances(),
-        this.catalogue.produits(),
-        this.catalogue.salle().prixPlace,
-      ),
-      commandes: [],
-      connecte: true,
-    });
+    if (this.utilisateur()) this.mesCommandes.update((commandes) => [commande, ...commandes]);
   }
 }

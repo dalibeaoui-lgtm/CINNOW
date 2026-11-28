@@ -29,6 +29,7 @@ export const fr = {
   'err.email': 'Cette adresse e-mail n’est pas valide.',
   'err.serveur': 'Le serveur CINNOW ne répond pas. Vérifiez qu’il est lancé (npm run dev).',
   'err.generique': 'Une erreur est survenue. Réessayez dans un instant.',
+  'err.session': 'Votre session a expiré : reconnectez-vous dans « Mon compte ».',
   'err.placesPrises':
     'Désolé, ces places viennent d’être réservées par quelqu’un d’autre : {places}.',
 
@@ -338,8 +339,10 @@ export const fr = {
   'compte.seConnecter': 'Se connecter →',
   'compte.creer': 'Créer mon compte →',
   'compte.aide':
-    'Version de démonstration : n’importe quel e-mail et un mot de passe de 6 caractères suffisent. Pour tester plus vite : admin / admin.',
+    'Votre mot de passe n’est jamais enregistré en clair (il est protégé par bcrypt). Compte de démonstration : admin / admin.',
   'compte.err.prenom': 'Indiquez votre prénom.',
+  'compte.err.identifiants': 'E-mail ou mot de passe incorrect.',
+  'compte.err.emailPris': 'Un compte existe déjà avec cette adresse e-mail.',
   'compte.err.prenomObligatoire': 'Le prénom est obligatoire.',
   'compte.err.mdp': 'Le mot de passe doit faire au moins 6 caractères.',
   'compte.err.notes': 'Donnez une note au film et au service.',

@@ -6,8 +6,12 @@
 //
 // Chaque achat est enregistré dans une TRANSACTION (tout ou rien) : une réservation, ses places et
 // ses snacks sont enregistrés ensemble, ou pas du tout si une étape échoue.
+//
+// Acheter est ouvert à tous. Si le visiteur est connecté (jeton JWT), l'achat est relié à son compte
+// et apparaît dans « Mon compte ». Annuler une réservation demande d'être connecté à ce compte.
 
 import { Router } from 'express';
+import { exigerConnexion, refuserJetonInvalide } from '../auth.js';
 import { requete, transaction } from '../db.js';
 import { estPassee, trouverSeance } from '../seances.js';
 import { lireSalle } from './catalogue.js';
@@ -18,7 +22,7 @@ const routeur = Router();
 const DEJA_EXISTANT = '23505';
 
 // [{ produitId: 2, quantite: 1 }] → [{ produit: {…}, quantite: 1 }], ou un message d'erreur
-async function lireArticles(articles, categoriesPermises) {
+export async function lireArticles(articles, categoriesPermises) {
   if (!Array.isArray(articles)) return { erreur: 'La liste des articles est invalide.' };
   const ids = articles.map((a) => a?.produitId).filter(Number.isInteger);
   const produits = await requete(
@@ -44,7 +48,7 @@ async function lireArticles(articles, categoriesPermises) {
   return { lignes };
 }
 
-const totalArticles = (lignes) =>
+export const totalArticles = (lignes) =>
   lignes.reduce((somme, l) => somme + l.produit.prix * l.quantite, 0);
 
 const messagePlacesPrises = (places) =>
@@ -52,8 +56,38 @@ const messagePlacesPrises = (places) =>
     ? `Désolé, les places ${places.join(', ')} viennent d’être réservées par quelqu’un d’autre.`
     : `Désolé, la place ${places[0]} vient d’être réservée par quelqu’un d’autre.`;
 
+// Enregistre une réservation, ses places et ses snacks, dans une transaction déjà ouverte (client).
+// Utilisée par la route ci-dessous et par installer.js (billets du compte de démonstration).
+// LA protection importante : la clé unique (séance, place) de la table places_reservees. Si quelqu'un
+// a pris une de ces places entre-temps (même à la même seconde), la base refuse (erreur 23505)
+// et toute la transaction est annulée.
+export async function enregistrerReservation(
+  client,
+  { seanceId, places, lignes, total, utilisateurId = null },
+) {
+  const {
+    rows: [reservation],
+  } = await client.query(
+    'insert into reservations (seance_id, total, utilisateur_id) values ($1, $2, $3) returning id',
+    [seanceId, total, utilisateurId],
+  );
+  await client.query(
+    `insert into places_reservees (seance_id, place, reservation_id)
+     select $1, unnest($2::text[]), $3`,
+    [seanceId, places, reservation.id],
+  );
+  for (const { produit, quantite } of lignes) {
+    await client.query(
+      `insert into reservation_snacks (reservation_id, produit_id, quantite, prix_unitaire)
+       values ($1, $2, $3, $4)`,
+      [reservation.id, produit.id, quantite, produit.prix],
+    );
+  }
+  return reservation.id;
+}
+
 // POST /api/reservations  { seanceId, places: ["F7", "F8"], snacks: [{ produitId, quantite }] }
-routeur.post('/reservations', async (req, res) => {
+routeur.post('/reservations', refuserJetonInvalide, async (req, res) => {
   const { seanceId, places, snacks = [] } = req.body ?? {};
   const salle = await lireSalle();
 
@@ -92,29 +126,15 @@ routeur.post('/reservations', async (req, res) => {
   const total = places.length * salle.prixPlace + totalArticles(lignes);
 
   try {
-    const id = await transaction(async (client) => {
-      const {
-        rows: [reservation],
-      } = await client.query(
-        'insert into reservations (seance_id, total) values ($1, $2) returning id',
-        [seanceId, total],
-      );
-      // LA protection importante : la clé unique (séance, place) de la table. Si quelqu'un a pris
-      // une de ces places entre-temps (même à la même seconde), la base refuse et tout est annulé.
-      await client.query(
-        `insert into places_reservees (seance_id, place, reservation_id)
-         select $1, unnest($2::text[]), $3`,
-        [seanceId, places, reservation.id],
-      );
-      for (const { produit, quantite } of lignes) {
-        await client.query(
-          `insert into reservation_snacks (reservation_id, produit_id, quantite, prix_unitaire)
-           values ($1, $2, $3, $4)`,
-          [reservation.id, produit.id, quantite, produit.prix],
-        );
-      }
-      return reservation.id;
-    });
+    const id = await transaction((client) =>
+      enregistrerReservation(client, {
+        seanceId,
+        places,
+        lignes,
+        total,
+        utilisateurId: req.utilisateurId,
+      }),
+    );
     res.status(201).json({ id, seanceId, places, snacks: lignes, total });
   } catch (erreurBase) {
     if (erreurBase.code !== DEJA_EXISTANT) throw erreurBase;
@@ -129,16 +149,19 @@ routeur.post('/reservations', async (req, res) => {
 });
 
 // DELETE /api/reservations/1794572173278 → annule la réservation : ses places redeviennent libres.
-// Possible jusqu'à 2 h avant la séance (règle affichée sur le site : confirmation, FAQ).
+// Possible jusqu'à 2 h avant la séance (règle affichée sur le site : confirmation, FAQ),
+// et seulement pour SES réservations : il faut être connecté au compte qui a réservé.
 const DELAI_ANNULATION_MS = 2 * 60 * 60 * 1000;
 
-routeur.delete('/reservations/:id', async (req, res) => {
+routeur.delete('/reservations/:id', exigerConnexion, async (req, res) => {
   const id = Number(req.params.id);
+  // La réservation d'un autre compte est « introuvable » : on ne révèle pas qu'elle existe
   const [reservation] = Number.isSafeInteger(id)
     ? await requete(
         `select r.id, r.total, s.date, s.heure
-         from reservations r join seances s on s.id = r.seance_id where r.id = $1`,
-        [id],
+         from reservations r join seances s on s.id = r.seance_id
+         where r.id = $1 and r.utilisateur_id = $2`,
+        [id, req.utilisateurId],
       )
     : [];
   if (!reservation) return res.status(404).json({ message: 'Réservation introuvable.' });
@@ -156,7 +179,7 @@ routeur.delete('/reservations/:id', async (req, res) => {
 });
 
 // POST /api/commandes  { articles: [{ produitId, quantite }] }
-routeur.post('/commandes', async (req, res) => {
+routeur.post('/commandes', refuserJetonInvalide, async (req, res) => {
   const { lignes, erreur } = await lireArticles(req.body?.articles);
   if (erreur) return res.status(400).json({ message: erreur });
   if (!lignes.length) return res.status(400).json({ message: 'Le panier est vide.' });
@@ -165,7 +188,10 @@ routeur.post('/commandes', async (req, res) => {
   const commande = await transaction(async (client) => {
     const {
       rows: [ligne],
-    } = await client.query('insert into commandes (total) values ($1) returning id, date', [total]);
+    } = await client.query(
+      'insert into commandes (total, utilisateur_id) values ($1, $2) returning id, date',
+      [total, req.utilisateurId],
+    );
     for (const { produit, quantite } of lignes) {
       await client.query(
         `insert into commande_articles (commande_id, produit_id, quantite, prix_unitaire)

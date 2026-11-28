@@ -392,7 +392,12 @@
           }
 
           <div class="profil__actions">
-            <button class="bouton bouton--plein" type="submit">
+            <button
+              class="bouton bouton--plein"
+              type="submit"
+              [disabled]="profilEnCours()"
+              [attr.aria-busy]="profilEnCours() || null"
+            >
               {{ 'compte.enregistrer' | t }}
             </button>
             @if (profilEnregistre()) {
@@ -559,7 +564,12 @@
         <p class="erreur" role="alert">{{ erreur() }}</p>
       }
 
-      <button class="bouton bouton--plein connexion__bouton" type="submit">
+      <button
+        class="bouton bouton--plein connexion__bouton"
+        type="submit"
+        [disabled]="envoiEnCours()"
+        [attr.aria-busy]="envoiEnCours() || null"
+      >
         {{ (mode() === 'connexion' ? 'compte.seConnecter' : 'compte.creer') | t }}
       </button>
 

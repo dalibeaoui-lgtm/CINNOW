@@ -1,20 +1,25 @@
 // Prépare la base de données :
 //   1. crée les tables (schema.sql) si elles n'existent pas ;
 //   2. copie le contenu de backend/donnees/*.json (films, produits, actualités, salle, avis d'exemple) ;
-//   3. reprend, une fois, ce que les visiteurs avaient créé avant la base (backend/stockage/*.json).
+//   3. reprend, une fois, ce que les visiteurs avaient créé avant la base (backend/stockage/*.json) ;
+//   4. crée, une fois, le compte de démonstration admin / admin, avec quelques billets.
 //
 // npm run db:installer          → sans rien effacer (à relancer après avoir modifié films.json…)
 // npm run db:reinitialiser      → efface toutes les tables puis réinstalle (repartir de zéro)
 
+import bcrypt from 'bcryptjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCHEMA, pool, requete, transaction } from './db.js';
+import { enregistrerReservation, lireArticles, totalArticles } from './routes/achats.js';
+import { lireSalle } from './routes/catalogue.js';
 import { preparerProgramme, seanceDepuisNumero } from './seances.js';
 
 const dossier = dirname(fileURLToPath(import.meta.url));
 const lireJson = (chemin) => JSON.parse(readFileSync(join(dossier, chemin), 'utf8'));
 const TABLES = [
+  'utilisateurs',
   'messages',
   'avis',
   'commande_articles',
@@ -44,6 +49,7 @@ try {
   await preparerProgramme();
   console.log('Programme des séances prêt.');
   if (!SCHEMA) await reprendreStockage(); // pas pour la base de test
+  await creerCompteDeDemo();
   console.log('Base de données prête.');
 } catch (erreur) {
   console.error('Échec :', erreur.message);
@@ -248,4 +254,82 @@ async function reprendreStockage() {
           : ''),
     );
   }
+}
+
+// ---------- 4. Compte de démonstration ----------
+// E-mail « admin@cinnow.tn » (sur le site, taper « admin » suffit), mot de passe « admin ».
+// Créé une seule fois, avec 1 billet à venir et 2 billets de séances passées (pour essayer les avis).
+async function creerCompteDeDemo() {
+  const EMAIL = 'admin@cinnow.tn';
+  const [existant] = await requete('select id from utilisateurs where email = $1', [EMAIL]);
+  if (existant) return;
+
+  const films = await requete(
+    `select id from films where statut = 'a-l-affiche' order by id limit 3`,
+  );
+  const salle = await lireSalle();
+  const empreinte = await bcrypt.hash('admin', 10);
+  const billets = [
+    // dans 3 jours, 2 places, avec des snacks
+    {
+      film: films[0],
+      jours: 3,
+      nbPlaces: 2,
+      snacks: [
+        { produitId: 2, quantite: 1 },
+        { produitId: 5, quantite: 2 },
+      ],
+    },
+    // il y a 2 et 5 jours (séances passées, à noter)
+    { film: films[1], jours: -2, nbPlaces: 1, snacks: [] },
+    { film: films[2], jours: -5, nbPlaces: 2, snacks: [{ produitId: 6, quantite: 1 }] },
+  ];
+
+  await transaction(async (client) => {
+    const {
+      rows: [compte],
+    } = await client.query(
+      `insert into utilisateurs (email, mot_de_passe, prenom, nom)
+       values ($1, $2, 'Admin', 'Cinnow') returning id`,
+      [EMAIL, empreinte],
+    );
+    for (const { film, jours, nbPlaces, snacks } of billets) {
+      if (!film) continue;
+      const {
+        rows: [seance],
+      } = await client.query(
+        `select id from seances where film_id = $1 and date = aujourdhui() + $2::int
+         order by heure desc limit 1`,
+        [film.id, jours],
+      );
+      if (!seance) continue;
+      const places = await placesLibres(client, seance.id, salle, nbPlaces);
+      const lignes = (await lireArticles(snacks, ['snack', 'boisson'])).lignes ?? [];
+      await enregistrerReservation(client, {
+        seanceId: seance.id,
+        places,
+        lignes,
+        total: places.length * salle.prixPlace + totalArticles(lignes),
+        utilisateurId: compte.id,
+      });
+    }
+  });
+  console.log('Compte de démonstration créé : admin / admin.');
+}
+
+// Les premières places libres d'une séance, au milieu de la salle (rangées E, F… puis A à D)
+async function placesLibres(client, seanceId, salle, nombre) {
+  const { rows } = await client.query('select place from places_reservees where seance_id = $1', [
+    seanceId,
+  ]);
+  const prises = new Set(rows.map((r) => r.place));
+  const rangees = [...salle.rangees.slice(4), ...salle.rangees.slice(0, 4)];
+  const milieu = Math.ceil(salle.placesParRangee / 2);
+  const libres = [];
+  for (const rangee of rangees) {
+    for (let n = milieu; n <= salle.placesParRangee; n++) {
+      if (!prises.has(`${rangee}${n}`)) libres.push(`${rangee}${n}`);
+    }
+  }
+  return libres.slice(0, nombre);
 }

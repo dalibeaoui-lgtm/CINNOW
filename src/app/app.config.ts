@@ -4,12 +4,14 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
 import { AvisService } from './services/avis';
 import { Catalogue } from './services/catalogue';
+import { Compte } from './services/compte';
+import { ajouterJeton } from './services/jeton';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,11 +23,16 @@ export const appConfig: ApplicationConfig = {
       // Chaque nouvelle page s'ouvre en haut ; le bouton « retour » revient où on était
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
-    // Requêtes HTTP vers l'API (dossier backend/)
-    provideHttpClient(withFetch()),
-    // Avant d'afficher la première page : charger films, séances, produits et avis depuis le serveur
+    // Requêtes HTTP vers l'API (dossier backend/), avec le jeton de connexion si on est connecté
+    provideHttpClient(withFetch(), withInterceptors([ajouterJeton])),
+    // Avant d'afficher la première page : charger films, séances, produits, avis
+    // et, si on est connecté, son compte (billets, commandes) depuis le serveur
     provideAppInitializer(() =>
-      Promise.all([inject(Catalogue).charger(), inject(AvisService).charger()]),
+      Promise.all([
+        inject(Catalogue).charger(),
+        inject(AvisService).charger(),
+        inject(Compte).charger(),
+      ]),
     ),
   ],
 };
