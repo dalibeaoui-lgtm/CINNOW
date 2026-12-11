@@ -22,10 +22,14 @@ create table if not exists films (
   statut        text not null check (statut in ('a-l-affiche', 'prochainement')),
   a_la_une      boolean not null default false,                -- true : grande slide en haut de l'accueil
   date_sortie   date not null,
+  acteurs       text[] not null default '{}',                  -- acteurs principaux
+  mots_cles     text[] not null default '{}',                  -- mots qui aident la recherche intelligente
   traductions   jsonb not null default '{}'                    -- textes en anglais
 );
--- Colonne ajoutée après la première installation : on l'ajoute aussi aux bases déjà créées
+-- Colonnes ajoutées après la première installation : on les ajoute aussi aux bases déjà créées
 alter table films add column if not exists a_la_une boolean not null default false;
+alter table films add column if not exists acteurs text[] not null default '{}';
+alter table films add column if not exists mots_cles text[] not null default '{}';
 
 create table if not exists produits (
   id          integer primary key,

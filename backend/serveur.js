@@ -5,11 +5,13 @@
 import express from 'express';
 import { lireJeton } from './auth.js';
 import { requete } from './db.js';
+import { preparerRecherche } from './recherche.js';
 import routesAchats from './routes/achats.js';
 import routesAvis from './routes/avis.js';
 import routesCatalogue from './routes/catalogue.js';
 import routesComptes from './routes/comptes.js';
 import routesContact from './routes/contact.js';
+import routesRecherche from './routes/recherche.js';
 
 const PORT = process.env.PORT ?? 3000;
 const app = express();
@@ -40,6 +42,7 @@ app.use('/api', routesAchats); //    /api/reservations, /api/commandes
 app.use('/api/avis', routesAvis); // /api/avis
 app.use('/api/comptes', routesComptes); // /api/comptes/inscription, /connexion, /moi
 app.use('/api/messages', routesContact); // /api/messages (formulaire de contact)
+app.use('/api/recherche', routesRecherche); // /api/recherche?q=… (recherche intelligente)
 
 // Adresse inconnue
 app.use((req, res) => res.status(404).json({ message: `Aucune route ${req.method} ${req.path}.` }));
@@ -58,6 +61,10 @@ try {
   app.listen(PORT, () => {
     console.log(`API CINNOW prête sur http://localhost:${PORT}/api (base : ${films} films)`);
   });
+  // Prépare l'IA en arrière-plan : le site répond déjà pendant ce temps
+  preparerRecherche()
+    .then(() => console.log('Recherche intelligente prête.'))
+    .catch((erreur) => console.warn('Recherche intelligente indisponible :', erreur.message));
 } catch (erreur) {
   console.error('Impossible de joindre la base de données :', erreur.message);
   console.error('Vérifiez backend/.env (DATABASE_URL), puis lancez « npm run db:installer ».');

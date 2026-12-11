@@ -3,8 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { langueActive } from '../../i18n/langue';
 import { Film } from '../../models/film';
+import { Api } from '../../services/api';
 import { Catalogue } from '../../services/catalogue';
-import { Header } from './header';
+import { DELAI_IA, Header } from './header';
 
 const film = (
   id: number,
@@ -12,6 +13,7 @@ const film = (
   realisateur: string,
   genre: string,
   titreEn?: string,
+  acteurs?: string[],
 ): Film => ({
   id,
   titre,
@@ -25,6 +27,7 @@ const film = (
   statut: 'a-l-affiche',
   dateSortie: '2026-01-01',
   ...(titreEn && { traductions: { en: { titre: titreEn } } }),
+  ...(acteurs && { acteurs }),
 });
 
 // Menu : barre de recherche et bouton de langue
@@ -32,6 +35,8 @@ describe('components/Header', () => {
   let page: HTMLElement;
   let fixture: ReturnType<typeof TestBed.createComponent<Header>>;
   let router: Router;
+  // Faux serveur : on choisit ce que « l'IA » répond, sans vrai modèle
+  let rechercher: ReturnType<typeof vi.fn>;
 
   const taper = async (texte: string) => {
     const champ = page.querySelector<HTMLInputElement>('#recherche-film')!;
@@ -40,22 +45,39 @@ describe('components/Header', () => {
     champ.dispatchEvent(new Event('input'));
     await fixture.whenStable();
   };
+  // L'IA n'est interrogée qu'après une courte pause dans la frappe
+  const attendreIA = async () => {
+    await new Promise((fini) => setTimeout(fini, DELAI_IA + 20));
+    await fixture.whenStable();
+  };
   const titres = () =>
     [...page.querySelectorAll('.resultat__titre')].map((e) => e.textContent?.trim());
 
   beforeEach(async () => {
     langueActive.set('fr');
+    rechercher = vi.fn().mockResolvedValue([]);
     const fauxCatalogue = {
       films: signal([
         film(1, 'The Odyssey', 'Christopher Nolan', 'Aventure'),
-        film(10, 'Dune : Deuxième partie', 'Denis Villeneuve', 'Science-fiction', 'Dune: Part Two'),
+        film(
+          10,
+          'Dune : Deuxième partie',
+          'Denis Villeneuve',
+          'Science-fiction',
+          'Dune: Part Two',
+          ['Timothée Chalamet', 'Zendaya'],
+        ),
         film(11, 'Oppenheimer', 'Christopher Nolan', 'Drame historique'),
         film(14, 'Midsommar', 'Ari Aster', 'Horreur'),
       ]),
     };
     await TestBed.configureTestingModule({
       imports: [Header],
-      providers: [provideRouter([]), { provide: Catalogue, useValue: fauxCatalogue }],
+      providers: [
+        provideRouter([]),
+        { provide: Catalogue, useValue: fauxCatalogue },
+        { provide: Api, useValue: { rechercher } },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(Header);
     page = fixture.nativeElement;
@@ -78,8 +100,54 @@ describe('components/Header', () => {
     expect(titres()).toEqual(['Dune : Deuxième partie']);
   });
 
-  it('prévient quand aucun film ne correspond', async () => {
+  it('trouve les films par acteur', async () => {
+    await taper('zendaya');
+    expect(titres()).toEqual(['Dune : Deuxième partie']);
+  });
+
+  it('prévient quand aucun film ne correspond, même pour l’IA', async () => {
     await taper('zzz');
+    expect(page.querySelector('.resultats__ia')?.textContent).toContain('L’IA cherche');
+    await attendreIA();
+    expect(rechercher).toHaveBeenCalledWith('zzz');
+    expect(page.querySelector('.resultats__vide')?.textContent).toContain('Aucun film trouvé');
+  });
+
+  // ---------- Recherche intelligente ----------
+  it('propose les films trouvés par l’IA pour une description', async () => {
+    rechercher.mockResolvedValue([
+      { id: 14, score: 0.52 },
+      { id: 11, score: 0.4 },
+    ]);
+    await taper('une secte bizarre en suède');
+    await attendreIA();
+    expect(rechercher).toHaveBeenCalledWith('une secte bizarre en suède');
+    expect(page.querySelector('.resultats__groupe')?.textContent).toContain('Suggestions de l’IA');
+    expect(titres()).toEqual(['Midsommar', 'Oppenheimer']);
+  });
+
+  it('place les suggestions après les titres trouvés, sans doublon', async () => {
+    rechercher.mockResolvedValue([
+      { id: 1, score: 0.6 },
+      { id: 11, score: 0.5 },
+    ]);
+    await taper('christopher nolan drame historique');
+    await attendreIA();
+    // Oppenheimer est déjà trouvé par son titre : l'IA n'ajoute que The Odyssey
+    expect(titres()).toEqual(['Oppenheimer', 'The Odyssey']);
+  });
+
+  it('n’interroge pas l’IA pour un titre court déjà trouvé', async () => {
+    await taper('dune');
+    await attendreIA();
+    expect(titres()).toEqual(['Dune : Deuxième partie']);
+    expect(rechercher).not.toHaveBeenCalled();
+  });
+
+  it('garde la recherche par titre si l’IA ne répond pas', async () => {
+    rechercher.mockRejectedValue(new Error('503'));
+    await taper('un film introuvable');
+    await attendreIA();
     expect(page.querySelector('.resultats__vide')?.textContent).toContain('Aucun film trouvé');
   });
 

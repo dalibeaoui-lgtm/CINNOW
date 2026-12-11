@@ -6,6 +6,25 @@
     "duree": 172,
     "genre": "Aventure",
     "synopsis": "Après la guerre de Troie, Ulysse affronte dix ans d’épreuves pour rentrer chez lui, à Ithaque.",
+    "acteurs": [
+      "Matt Damon",
+      "Tom Holland",
+      "Anne Hathaway",
+      "Zendaya",
+      "Robert Pattinson"
+    ],
+    "motsCles": [
+      "mythologie grecque",
+      "Ulysse",
+      "Homère",
+      "voyage en mer",
+      "retour à la maison",
+      "cyclope",
+      "sirènes",
+      "dieux",
+      "Greek mythology",
+      "epic journey home"
+    ],
     "affiche": "images/affiches/the-odyssey.webp",
     "photo": "images/hero/the-odyssey.webp",
     "aLaUne": true,
@@ -27,6 +46,21 @@
     "duree": 144,
     "genre": "Action",
     "synopsis": "Peter Parker tente de reconstruire sa vie à New York, alors que plus personne ne connaît son secret.",
+    "acteurs": [
+      "Tom Holland",
+      "Zendaya",
+      "Jacob Batalon"
+    ],
+    "motsCles": [
+      "super-héros",
+      "araignée",
+      "identité secrète",
+      "Marvel",
+      "New York",
+      "superhero",
+      "spider",
+      "secret identity"
+    ],
     "affiche": "images/affiches/spider-man-brand-new-day.webp",
     "photo": "images/hero/spider-man-brand-new-day.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=8TZMtslA3UY",
@@ -47,6 +81,24 @@
     "duree": 156,
     "genre": "Science-fiction",
     "synopsis": "Un professeur de sciences se réveille seul à bord d’un vaisseau, avec une mission : sauver la Terre.",
+    "acteurs": [
+      "Ryan Gosling",
+      "Sandra Hüller"
+    ],
+    "motsCles": [
+      "espace",
+      "astronaute",
+      "vaisseau spatial",
+      "extraterrestre",
+      "amitié avec un alien",
+      "Rocky",
+      "soleil qui s’éteint",
+      "amnésie",
+      "space",
+      "astronaut",
+      "alien friend",
+      "save the Earth"
+    ],
     "affiche": "images/affiches/project-hail-mary.webp",
     "photo": "images/hero/project-hail-mary.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=m08TxIsFTRI",
@@ -67,6 +119,23 @@
     "duree": 197,
     "genre": "Science-fiction",
     "synopsis": "Sur Pandora, la famille Sully affronte un nouveau peuple Na’vi : le Peuple des Cendres.",
+    "acteurs": [
+      "Sam Worthington",
+      "Zoe Saldaña",
+      "Sigourney Weaver",
+      "Oona Chaplin"
+    ],
+    "motsCles": [
+      "planète extraterrestre",
+      "peuple bleu",
+      "Na’vi",
+      "Pandora",
+      "jungle",
+      "volcan",
+      "feu",
+      "blue aliens",
+      "alien planet"
+    ],
     "affiche": "images/affiches/avatar-de-feu-et-de-cendres.webp",
     "photo": "images/hero/avatar-de-feu-et-de-cendres.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=nb_fFj_0rq8",
@@ -88,6 +157,21 @@
     "duree": 107,
     "genre": "Drame musical",
     "synopsis": "Un jeune batteur de jazz pousse ses limites face à un professeur impitoyable.",
+    "acteurs": [
+      "Miles Teller",
+      "J.K. Simmons"
+    ],
+    "motsCles": [
+      "batterie",
+      "musique",
+      "jazz",
+      "professeur tyrannique",
+      "conservatoire",
+      "perfection",
+      "drummer",
+      "music school",
+      "abusive teacher"
+    ],
     "affiche": "images/affiches/whiplash.webp",
     "photo": "images/hero/whiplash.webp",
     "aLaUne": true,
@@ -109,6 +193,22 @@
     "duree": 128,
     "genre": "Comédie musicale",
     "synopsis": "À Los Angeles, une actrice et un pianiste de jazz tombent amoureux en poursuivant leurs rêves.",
+    "acteurs": [
+      "Ryan Gosling",
+      "Emma Stone"
+    ],
+    "motsCles": [
+      "comédie musicale",
+      "histoire d’amour",
+      "danse",
+      "piano",
+      "actrice",
+      "Hollywood",
+      "rêves",
+      "musical",
+      "love story",
+      "singing and dancing"
+    ],
     "affiche": "images/affiches/la-la-land.webp",
     "photo": "images/hero/la-la-land.webp",
     "aLaUne": true,
@@ -130,6 +230,26 @@
     "duree": 176,
     "genre": "Policier",
     "synopsis": "Batman enquête sur un tueur en série qui s’attaque à l’élite corrompue de Gotham.",
+    "acteurs": [
+      "Robert Pattinson",
+      "Zoë Kravitz",
+      "Paul Dano",
+      "Colin Farrell"
+    ],
+    "motsCles": [
+      "super-héros",
+      "chauve-souris",
+      "détective",
+      "enquête",
+      "énigmes",
+      "Riddler",
+      "Catwoman",
+      "Gotham",
+      "DC",
+      "bat",
+      "detective",
+      "serial killer"
+    ],
     "affiche": "images/affiches/the-batman.webp",
     "photo": "images/hero/the-batman.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=mqqft2x_Aa4",
@@ -150,6 +270,23 @@
     "duree": 127,
     "genre": "Horreur",
     "synopsis": "Après la mort de la grand-mère, une famille découvre peu à peu de terribles secrets.",
+    "acteurs": [
+      "Toni Collette",
+      "Alex Wolff",
+      "Milly Shapiro"
+    ],
+    "motsCles": [
+      "horreur",
+      "deuil",
+      "famille maudite",
+      "secte",
+      "démon",
+      "grand-mère",
+      "possession",
+      "cursed family",
+      "cult",
+      "grief"
+    ],
     "affiche": "images/affiches/hereditary.webp",
     "photo": "images/hero/hereditary.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=V6wWKNij_1M",
@@ -170,6 +307,24 @@
     "duree": 129,
     "genre": "Action",
     "synopsis": "Superman cherche sa place entre ses origines kryptoniennes et sa famille humaine.",
+    "acteurs": [
+      "David Corenswet",
+      "Rachel Brosnahan",
+      "Nicholas Hoult"
+    ],
+    "motsCles": [
+      "super-héros",
+      "homme d’acier",
+      "Krypton",
+      "cape rouge",
+      "Lex Luthor",
+      "Clark Kent",
+      "journaliste",
+      "DC",
+      "superhero",
+      "man of steel",
+      "flying hero"
+    ],
     "affiche": "images/affiches/superman.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=Ox8ZLF6cGM0",
     "note": 4,
@@ -190,6 +345,24 @@
     "duree": 166,
     "genre": "Science-fiction",
     "synopsis": "Paul Atréides s’unit aux Fremen pour venger sa famille, tout en cherchant à empêcher un avenir terrible qu’il est le seul à entrevoir.",
+    "acteurs": [
+      "Timothée Chalamet",
+      "Zendaya",
+      "Rebecca Ferguson",
+      "Austin Butler"
+    ],
+    "motsCles": [
+      "désert",
+      "planète de sable",
+      "vers géants",
+      "épice",
+      "prophétie",
+      "messie",
+      "vengeance",
+      "desert planet",
+      "giant sandworms",
+      "chosen one"
+    ],
     "affiche": "images/produits/poster-dune-part-two.webp",
     "photo": "images/hero/dune-part-two.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=WUBQdC__fC4",
@@ -211,6 +384,25 @@
     "duree": 180,
     "genre": "Drame historique",
     "synopsis": "Le physicien J. Robert Oppenheimer dirige le projet Manhattan et met au point la première bombe atomique, au prix de lourds remords.",
+    "acteurs": [
+      "Cillian Murphy",
+      "Emily Blunt",
+      "Robert Downey Jr.",
+      "Matt Damon"
+    ],
+    "motsCles": [
+      "bombe atomique",
+      "physique",
+      "Seconde Guerre mondiale",
+      "scientifique",
+      "histoire vraie",
+      "biographie",
+      "nucléaire",
+      "atomic bomb",
+      "true story",
+      "scientist",
+      "World War II"
+    ],
     "affiche": "images/produits/poster-oppenheimer.webp",
     "photo": "images/hero/oppenheimer.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=LZq9kSRwfkg",
@@ -231,6 +423,22 @@
     "duree": 155,
     "genre": "Action",
     "synopsis": "Un ancien pilote de Formule 1 reprend le volant pour épauler une jeune recrue et sauver une écurie au bord de la faillite.",
+    "acteurs": [
+      "Brad Pitt",
+      "Damson Idris",
+      "Javier Bardem"
+    ],
+    "motsCles": [
+      "course automobile",
+      "voitures",
+      "pilote",
+      "vitesse",
+      "Formule 1",
+      "sport",
+      "car racing",
+      "racing driver",
+      "comeback"
+    ],
     "affiche": "images/produits/poster-f1.webp",
     "photo": "images/hero/f1.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=8yh9BPUBbbQ",
@@ -251,6 +459,21 @@
     "duree": 149,
     "genre": "Comédie dramatique",
     "synopsis": "Dans le New York des années 1950, un jeune prodige du tennis de table est prêt à tout pour devenir le meilleur joueur du monde.",
+    "acteurs": [
+      "Timothée Chalamet",
+      "Gwyneth Paltrow",
+      "Odessa A’zion"
+    ],
+    "motsCles": [
+      "ping-pong",
+      "tennis de table",
+      "sport",
+      "ambition",
+      "arnaqueur",
+      "années 50",
+      "table tennis",
+      "hustler"
+    ],
     "affiche": "images/produits/poster-marty-supreme.webp",
     "photo": "images/hero/marty-supreme.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=s9gSuKaKcqM",
@@ -271,6 +494,22 @@
     "duree": 147,
     "genre": "Horreur",
     "synopsis": "Des amis assistent à la fête du solstice d’un village suédois isolé, où les festivités tournent peu à peu au cauchemar. De retour en salle.",
+    "acteurs": [
+      "Florence Pugh",
+      "Jack Reynor"
+    ],
+    "motsCles": [
+      "horreur",
+      "secte",
+      "Suède",
+      "fête païenne",
+      "été",
+      "rupture amoureuse",
+      "rituel",
+      "cult",
+      "pagan festival",
+      "daylight horror"
+    ],
     "affiche": "images/produits/poster-midsommar.webp",
     "photo": "images/hero/midsommar.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=1Vnghdsjmd0",
@@ -291,6 +530,22 @@
     "duree": 92,
     "genre": "Horreur",
     "synopsis": "En Nouvelle-Angleterre, en 1630, une famille de colons bannie s’installe à l’orée d’une forêt où rôde une présence maléfique. De retour en salle.",
+    "acteurs": [
+      "Anya Taylor-Joy"
+    ],
+    "motsCles": [
+      "horreur",
+      "sorcière",
+      "forêt",
+      "puritains",
+      "bouc noir",
+      "diable",
+      "17e siècle",
+      "witch",
+      "woods",
+      "black goat",
+      "colonial"
+    ],
     "affiche": "images/produits/poster-the-witch.webp",
     "photo": "images/hero/the-witch.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=iQXmlf3Sefg",
@@ -311,6 +566,23 @@
     "duree": 115,
     "genre": "Aventure",
     "synopsis": "Appelée par l’océan, la jeune Vaiana quitte pour la première fois son île de Motunui et prend la mer avec le demi-dieu Maui pour sauver son peuple.",
+    "acteurs": [
+      "Dwayne Johnson",
+      "Catherine Laga’aia"
+    ],
+    "motsCles": [
+      "océan",
+      "île",
+      "Polynésie",
+      "navigation",
+      "demi-dieu",
+      "Disney",
+      "princesse",
+      "ocean",
+      "sailing",
+      "demigod",
+      "Moana"
+    ],
     "affiche": "images/affiches/moana.webp",
     "photo": "images/hero/moana.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=n7f6hlKsxxo",
@@ -332,6 +604,23 @@
     "duree": 101,
     "genre": "Aventure",
     "synopsis": "Quatre marginaux sont aspirés par un portail dans l’Overworld, un monde cubique où tout se construit. Pour rentrer chez eux, ils devront le maîtriser avec l’aide de Steve.",
+    "acteurs": [
+      "Jack Black",
+      "Jason Momoa",
+      "Emma Myers"
+    ],
+    "motsCles": [
+      "jeu vidéo",
+      "cubes",
+      "blocs",
+      "construction",
+      "creeper",
+      "comédie",
+      "monde magique",
+      "video game",
+      "blocky world",
+      "building"
+    ],
     "affiche": "images/affiches/minecraft.webp",
     "photo": "images/hero/minecraft.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=wJO_vIDZn-I",
@@ -353,6 +642,21 @@
     "duree": 165,
     "genre": "Action",
     "synopsis": "Des héros venus de trois univers différents se retrouvent sur une trajectoire de collision et affrontent une menace comme ils n’en ont jamais connu.",
+    "acteurs": [
+      "Robert Downey Jr.",
+      "Chris Hemsworth",
+      "Pedro Pascal"
+    ],
+    "motsCles": [
+      "super-héros",
+      "Marvel",
+      "Docteur Fatalis",
+      "multivers",
+      "équipe de héros",
+      "superheroes",
+      "multiverse",
+      "Doctor Doom"
+    ],
     "affiche": "images/affiches/avengers-doomsday.webp",
     "photo": "images/hero/avengers-doomsday.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=irVNGjRFZGk",
@@ -373,6 +677,22 @@
     "duree": 150,
     "genre": "Science-fiction",
     "synopsis": "Près de vingt ans après avoir pris le pouvoir, Paul Atréides règne en empereur impitoyable et doit affronter les conséquences de son règne, entre anciens alliés, nouvelles menaces et trahisons.",
+    "acteurs": [
+      "Timothée Chalamet",
+      "Zendaya",
+      "Robert Pattinson"
+    ],
+    "motsCles": [
+      "désert",
+      "empereur",
+      "planète de sable",
+      "messie",
+      "trahison",
+      "guerre sainte",
+      "desert planet",
+      "emperor",
+      "Dune Messiah"
+    ],
     "affiche": "images/affiches/dune-part-three.webp",
     "photo": "images/hero/dune-part-three.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=NdvqHc56lE0",
@@ -393,6 +713,21 @@
     "duree": 145,
     "genre": "Science-fiction",
     "synopsis": "Des générations après César, les singes dominent la Terre. Face à un nouveau tyran, un jeune singe entreprend un voyage qui va bouleverser tout ce qu’il croyait savoir.",
+    "acteurs": [
+      "Owen Teague",
+      "Freya Allan",
+      "Kevin Durand"
+    ],
+    "motsCles": [
+      "singes",
+      "gorilles",
+      "animaux qui parlent",
+      "futur",
+      "humains sauvages",
+      "apes",
+      "talking animals",
+      "post-apocalyptic"
+    ],
     "affiche": "images/affiches/kingdom-of-the-planet-of-the-apes.webp",
     "photo": "images/hero/kingdom-of-the-planet-of-the-apes.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=XtFI7SNtVpY",
@@ -414,6 +749,22 @@
     "duree": 127,
     "genre": "Action",
     "synopsis": "Pris au piège, sept marginaux désabusés acceptent une mission dangereuse qui les oblige à affronter les zones les plus sombres de leur passé.",
+    "acteurs": [
+      "Florence Pugh",
+      "Sebastian Stan",
+      "David Harbour",
+      "Wyatt Russell"
+    ],
+    "motsCles": [
+      "anti-héros",
+      "Marvel",
+      "équipe de marginaux",
+      "espions",
+      "mission suicide",
+      "antiheroes",
+      "misfit team",
+      "Black Widow"
+    ],
     "affiche": "images/affiches/thunderbolts.webp",
     "photo": "images/hero/thunderbolts.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=-sAOWhvheK8",
@@ -434,6 +785,17 @@
     "duree": 93,
     "genre": "Horreur",
     "synopsis": "La petite Bela se lie à une présence inquiétante dans sa maison, qui ressemble étrangement à sa propre mère, et bascule dans un monde de plus en plus sombre.",
+    "motsCles": [
+      "horreur",
+      "fillette",
+      "mère",
+      "double maléfique",
+      "maison hantée",
+      "surnaturel",
+      "creepy child",
+      "evil mother",
+      "haunted house"
+    ],
     "affiche": "images/affiches/other-mommy.webp",
     "photo": "images/hero/other-mommy.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=bEpTgowZ1dI",
@@ -455,6 +817,18 @@
     "duree": 128,
     "genre": "Historique",
     "synopsis": "Dans l’Angleterre du XIVe siècle ravagée par la guerre et la peste, un simple paysan déclenche une révolte et unit le peuple contre le roi.",
+    "motsCles": [
+      "Moyen Âge",
+      "révolte paysanne",
+      "peste",
+      "roi",
+      "Angleterre",
+      "histoire vraie",
+      "guerre",
+      "medieval",
+      "peasant revolt",
+      "rebellion"
+    ],
     "affiche": "images/affiches/the-uprising.webp",
     "photo": "images/hero/the-uprising.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=ZVkrhHebz1Q",
@@ -475,6 +849,21 @@
     "duree": 140,
     "genre": "Comédie dramatique",
     "synopsis": "Novembre 2023 : en pleine ruée vers l’intelligence artificielle, le conseil d’OpenAI renvoie son patron Sam Altman, qui revient cinq jours plus tard. L’histoire vraie d’une semaine qui a secoué la Silicon Valley.",
+    "acteurs": [
+      "Andrew Garfield"
+    ],
+    "motsCles": [
+      "intelligence artificielle",
+      "OpenAI",
+      "ChatGPT",
+      "Sam Altman",
+      "entreprise",
+      "Silicon Valley",
+      "histoire vraie",
+      "artificial intelligence",
+      "tech company",
+      "true story"
+    ],
     "affiche": "images/affiches/artificial.webp",
     "photo": "images/hero/artificial.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=ufeJbTNq-BI",
@@ -494,6 +883,22 @@
     "duree": 149,
     "genre": "Action",
     "synopsis": "Arrachée à sa terre natale par la horde du seigneur de guerre Dementus, la jeune Furiosa doit survivre dans le désert et trouver le moyen de rentrer chez elle.",
+    "acteurs": [
+      "Anya Taylor-Joy",
+      "Chris Hemsworth"
+    ],
+    "motsCles": [
+      "désert",
+      "post-apocalyptique",
+      "voitures",
+      "poursuites",
+      "guerrière",
+      "vengeance",
+      "Mad Max",
+      "wasteland",
+      "car chases",
+      "warrior woman"
+    ],
     "affiche": "images/affiches/furiosa.webp",
     "photo": "images/hero/furiosa.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=XJMuhwVlca4",
@@ -515,6 +920,19 @@
     "duree": 102,
     "genre": "Aventure",
     "synopsis": "Après le crash de son avion, un soldat des forces spéciales et son chien de combat, Odin, se retrouvent perdus dans la nature sauvage de l’Alaska et luttent pour survivre.",
+    "motsCles": [
+      "chien",
+      "soldat",
+      "survie",
+      "crash d’avion",
+      "Alaska",
+      "nature sauvage",
+      "neige",
+      "dog",
+      "survival",
+      "plane crash",
+      "wilderness"
+    ],
     "affiche": "images/affiches/heart-of-the-beast.webp",
     "photo": "images/hero/heart-of-the-beast.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=JFQcDFhNh4o",
@@ -535,6 +953,22 @@
     "duree": 102,
     "genre": "Animation",
     "synopsis": "Après un naufrage, le robot Roz échoue sur une île sauvage. Pour survivre, il apprend à vivre avec les animaux et adopte un oison orphelin.",
+    "acteurs": [
+      "Lupita Nyong’o"
+    ],
+    "motsCles": [
+      "robot",
+      "animaux",
+      "île",
+      "oie",
+      "animation",
+      "nature",
+      "famille",
+      "robot mother",
+      "animals",
+      "goose",
+      "animated"
+    ],
     "affiche": "images/affiches/the-wild-robot.webp",
     "photo": "images/hero/the-wild-robot.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=67vbA5ZJdKQ",
@@ -556,6 +990,23 @@
     "duree": 126,
     "genre": "Aventure",
     "synopsis": "Nos héros ont déjà réchappé de la jungle de Jumanji, mais cette fois, c’est le jeu qui vient à nous : Jumanji s’échappe de sa console et sème le chaos dans notre monde.",
+    "acteurs": [
+      "Dwayne Johnson",
+      "Kevin Hart",
+      "Jack Black",
+      "Karen Gillan"
+    ],
+    "motsCles": [
+      "jeu vidéo",
+      "jungle",
+      "jeu de société",
+      "aventure",
+      "comédie",
+      "animaux sauvages",
+      "video game",
+      "board game",
+      "jungle adventure"
+    ],
     "affiche": "images/affiches/jumanji-open-world.webp",
     "photo": "images/hero/jumanji-open-world.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=zhApeaHMvfs",
@@ -576,6 +1027,23 @@
     "duree": 128,
     "genre": "Horreur",
     "synopsis": "Une nuit, à la même heure, tous les enfants d’une même classe disparaissent, sauf un. Toute une ville cherche qui, ou quoi, est derrière leur disparition.",
+    "acteurs": [
+      "Julia Garner",
+      "Josh Brolin",
+      "Alden Ehrenreich"
+    ],
+    "motsCles": [
+      "horreur",
+      "enfants disparus",
+      "école",
+      "mystère",
+      "petite ville",
+      "sorcière",
+      "missing children",
+      "classroom",
+      "mystery",
+      "Weapons"
+    ],
     "affiche": "images/affiches/weapons.webp",
     "photo": "images/hero/weapons.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=OpThntO9ixc",
@@ -597,6 +1065,17 @@
     "duree": 94,
     "genre": "Horreur",
     "synopsis": "Une nuit qui tourne au cauchemar : Bryan, simple coursier médical, doit lutter pour sa survie quand tout s’effondre autour de lui.",
+    "motsCles": [
+      "zombies",
+      "virus",
+      "horreur",
+      "survie",
+      "apocalypse",
+      "Umbrella",
+      "jeu vidéo",
+      "zombie outbreak",
+      "survival horror"
+    ],
     "affiche": "images/affiches/resident-evil.webp",
     "photo": "images/hero/resident-evil.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=mNd1gb19A-c",
@@ -617,6 +1096,21 @@
     "duree": 122,
     "genre": "Action",
     "synopsis": "Chaque nuit, masqué en gorille, Kid se fait battre pour quelques billets dans un club de combat clandestin. Jusqu’au jour où il trouve le moyen d’approcher l’élite corrompue qui lui a tout pris.",
+    "acteurs": [
+      "Dev Patel"
+    ],
+    "motsCles": [
+      "vengeance",
+      "combat",
+      "Inde",
+      "masque de singe",
+      "arts martiaux",
+      "corruption",
+      "revenge",
+      "fighting",
+      "India",
+      "action thriller"
+    ],
     "affiche": "images/affiches/monkey-man.webp",
     "photo": "images/hero/monkey-man.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=g8zxiB5Qhsc",
@@ -637,6 +1131,24 @@
     "duree": 157,
     "genre": "Science-fiction",
     "synopsis": "Dans le village isolé de Hope Harbor, en Corée du Sud, un chef de police et une jeune policière enquêtent sur une mystérieuse créature, et l’affaire prend une ampleur cosmique.",
+    "acteurs": [
+      "Hwang Jung-min",
+      "Zo In-sung",
+      "Alicia Vikander",
+      "Michael Fassbender"
+    ],
+    "motsCles": [
+      "Corée",
+      "créature",
+      "monstre",
+      "extraterrestres",
+      "village",
+      "police",
+      "Korea",
+      "monster",
+      "creature",
+      "aliens"
+    ],
     "affiche": "images/affiches/hope.webp",
     "photo": "images/hero/hope.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=mYRc2Gl7geY",
@@ -657,6 +1169,22 @@
     "duree": 136,
     "genre": "Horreur",
     "synopsis": "Les enquêteurs du paranormal Ed et Lorraine Warren affrontent une dernière affaire terrifiante, face à des entités mystérieuses.",
+    "acteurs": [
+      "Vera Farmiga",
+      "Patrick Wilson"
+    ],
+    "motsCles": [
+      "horreur",
+      "démons",
+      "exorcisme",
+      "maison hantée",
+      "paranormal",
+      "fantômes",
+      "demons",
+      "exorcism",
+      "haunted house",
+      "ghosts"
+    ],
     "affiche": "images/affiches/the-conjuring-last-rites.webp",
     "photo": "images/hero/the-conjuring-last-rites.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=bMgfsdYoEEo",
@@ -678,6 +1206,21 @@
     "duree": 138,
     "genre": "Horreur",
     "synopsis": "Pour tourner la page, deux frères jumeaux reviennent dans leur ville natale, où un mal encore plus grand les attend.",
+    "acteurs": [
+      "Michael B. Jordan"
+    ],
+    "motsCles": [
+      "vampires",
+      "jumeaux",
+      "blues",
+      "musique",
+      "Mississippi",
+      "années 30",
+      "horreur",
+      "twins",
+      "blues music",
+      "Southern gothic"
+    ],
     "affiche": "images/affiches/sinners.webp",
     "photo": "images/hero/sinners.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=bKGxHflevuk",
@@ -698,6 +1241,22 @@
     "duree": 162,
     "genre": "Thriller",
     "synopsis": "Ancien révolutionnaire devenu paranoïaque, Bob vit caché avec sa fille Willa. Quand son vieil ennemi réapparaît et que Willa disparaît, il doit affronter son passé pour la retrouver.",
+    "acteurs": [
+      "Leonardo DiCaprio",
+      "Sean Penn",
+      "Benicio del Toro",
+      "Chase Infiniti"
+    ],
+    "motsCles": [
+      "père et fille",
+      "révolutionnaires",
+      "paranoïa",
+      "kidnapping",
+      "poursuite",
+      "father and daughter",
+      "ex-revolutionary",
+      "rescue"
+    ],
     "affiche": "images/affiches/one-battle-after-another.webp",
     "photo": "images/hero/one-battle-after-another.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=feOQFKv2Lw4",
@@ -719,6 +1278,21 @@
     "duree": 108,
     "genre": "Action",
     "synopsis": "Quand un ennemi impitoyable frappe trop près de chez elle, Kara Zor-El, alias Supergirl, s’allie à une compagne inattendue pour un voyage interstellaire en quête de justice.",
+    "acteurs": [
+      "Milly Alcock",
+      "Jason Momoa"
+    ],
+    "motsCles": [
+      "super-héroïne",
+      "Krypton",
+      "cousine de Superman",
+      "espace",
+      "vengeance",
+      "DC",
+      "superheroine",
+      "space",
+      "Lobo"
+    ],
     "affiche": "images/affiches/supergirl.webp",
     "photo": "images/hero/supergirl.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=s1-pfiVMKAs",
@@ -739,6 +1313,22 @@
     "duree": 125,
     "genre": "Aventure",
     "synopsis": "Sur l’île de Berk, Vikings et dragons sont ennemis depuis toujours. Le jeune Harold brise la tradition en se liant d’amitié avec Krokmou, un redoutable Furie nocturne.",
+    "acteurs": [
+      "Mason Thames",
+      "Nico Parker",
+      "Gerard Butler"
+    ],
+    "motsCles": [
+      "dragon",
+      "Vikings",
+      "amitié",
+      "voler",
+      "île",
+      "Krokmou",
+      "how to train your dragon",
+      "Toothless",
+      "friendship"
+    ],
     "affiche": "images/affiches/how-to-train-your-dragon.webp",
     "photo": "images/hero/how-to-train-your-dragon.webp",
     "bandeAnnonce": "https://www.youtube.com/watch?v=22w7z_lT6YM",

@@ -46,6 +46,8 @@ export const en: Record<keyof typeof fr, string> = {
   'langue.changer': '{code} — language: {langue}. Click to change',
   'recherche.resultats': 'Search results',
   'recherche.aucun': 'No film found for “{q}”',
+  'recherche.suggestions': 'AI suggestions',
+  'recherche.iaEnCours': 'The AI is looking for matching films…',
   'pied.liens': 'Footer links',
   'pied.projet': '© 2026 CINNOW',
   'pied.legal': 'Legal notice · Terms of sale · Privacy',
