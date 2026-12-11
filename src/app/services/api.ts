@@ -64,6 +64,16 @@ export class Api {
     return firstValueFrom(this.http.get<Avis[]>(`${API}/avis`));
   }
 
+  // Recherche intelligente : les films dont le sens est proche de la description tapée
+  // (« un prof seul dans l'espace ») — voir backend/recherche.js
+  rechercher(question: string) {
+    return firstValueFrom(
+      this.http.get<{ id: number; score: number }[]>(`${API}/recherche`, {
+        params: { q: question },
+      }),
+    );
+  }
+
   // ---------- Écriture ----------
   // On envoie seulement les numéros (séance, produits) : le serveur vérifie tout et calcule le prix.
   creerReservation(demande: {

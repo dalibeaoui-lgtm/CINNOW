@@ -64,14 +64,16 @@ async function copierDonnees() {
     for (const f of lireJson('donnees/films.json')) {
       await client.query(
         `insert into films (id, titre, realisateur, duree, genre, synopsis, affiche, photo,
-                            bande_annonce, note, statut, a_la_une, date_sortie, traductions)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+                            bande_annonce, note, statut, a_la_une, date_sortie, traductions,
+                            acteurs, mots_cles)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
          on conflict (id) do update set titre = excluded.titre, realisateur = excluded.realisateur,
            duree = excluded.duree, genre = excluded.genre, synopsis = excluded.synopsis,
            affiche = excluded.affiche, photo = excluded.photo, bande_annonce = excluded.bande_annonce,
            note = excluded.note, statut = excluded.statut, a_la_une = excluded.a_la_une,
            date_sortie = excluded.date_sortie,
-           traductions = excluded.traductions`,
+           traductions = excluded.traductions, acteurs = excluded.acteurs,
+           mots_cles = excluded.mots_cles`,
         [
           f.id,
           f.titre,
@@ -87,6 +89,8 @@ async function copierDonnees() {
           f.aLaUne ?? false,
           f.dateSortie,
           f.traductions ?? {},
+          f.acteurs ?? [],
+          f.motsCles ?? [],
         ],
       );
     }

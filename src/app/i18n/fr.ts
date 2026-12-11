@@ -48,6 +48,8 @@ export const fr = {
   'langue.changer': '{code} — langue : {langue}. Cliquer pour changer',
   'recherche.resultats': 'Résultats de la recherche',
   'recherche.aucun': 'Aucun film trouvé pour « {q} »',
+  'recherche.suggestions': 'Suggestions de l’IA',
+  'recherche.iaEnCours': 'L’IA cherche des films qui correspondent…',
   'pied.liens': 'Liens du pied de page',
   'pied.projet': '© 2026 CINNOW',
   'pied.legal': 'Mentions légales · CGV · Confidentialité',

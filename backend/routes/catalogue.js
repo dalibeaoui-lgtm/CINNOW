@@ -9,7 +9,8 @@ const routeur = Router();
 
 // Une ligne de la table « films » → l'objet Film du site (noms en camelCase, champs vides retirés)
 const COLONNES_FILM = `id, titre, realisateur, duree, genre, synopsis, affiche, photo,
-  bande_annonce as "bandeAnnonce", note, statut, a_la_une as "aLaUne", date_sortie as "dateSortie", traductions`;
+  bande_annonce as "bandeAnnonce", note, statut, a_la_une as "aLaUne", date_sortie as "dateSortie",
+  acteurs, mots_cles as "motsCles", traductions`;
 
 // « aLaUne: false » est retiré, comme dans films.json (seuls les films à la une ont ce champ)
 const versFilm = (ligne) => sansVides({ ...ligne, aLaUne: ligne.aLaUne || null });

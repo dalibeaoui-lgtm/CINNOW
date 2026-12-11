@@ -22,6 +22,9 @@ npm run db:installer   # crée les tables et y copie les films, produits… (une
 npm run dev            # lance le serveur (port 3000) et le site (http://localhost:4200) ensemble
 ```
 
+Au premier lancement, le serveur télécharge le modèle d'IA de la recherche intelligente (~120 Mo,
+une seule fois, dans `backend/.modeles/`). Le site marche déjà pendant ce temps.
+
 On peut aussi les lancer séparément, dans deux terminaux : `npm run api` puis `npm start`.
 Pour créer la version de production : `npm run build` (le résultat va dans `dist/`).
 
@@ -58,6 +61,7 @@ Tout est en SCSS, avec la palette de la charte graphique (rapport Objectif 2).
 | Express | 5 | Serveur de l'API (`backend/`) |
 | bcryptjs | 3 | Protège les mots de passe (seule leur empreinte est enregistrée) |
 | jsonwebtoken | 9 | Jetons de connexion (JWT) |
+| @huggingface/transformers | 4 | Fait tourner le petit modèle d'IA de la recherche intelligente dans le serveur |
 | PostgreSQL (Neon) + `pg` | 18 / 8 | Base de données, et la librairie qui permet au serveur de lui parler |
 | concurrently | 9 | Lance le site et le serveur avec une seule commande (`npm run dev`) |
 | Vitest + jsdom | 4 / 28 | Tests du site |
@@ -86,8 +90,10 @@ Aucune librairie de style ni d'animation : tout est écrit en SCSS et en TypeScr
 Parcours complet : fiche film → séance → places et snacks → paiement → confirmation → « Mes billets ».
 
 **Barre de recherche** (dans le menu, sur toutes les pages) : les films s'affichent pendant la frappe,
-par titre, réalisateur ou genre, sans tenir compte des accents ; flèches ↑ ↓ et Entrée pour ouvrir
-la fiche du film.
+par titre, réalisateur, genre ou acteur, sans tenir compte des accents ; flèches ↑ ↓ et Entrée pour
+ouvrir la fiche du film. On peut aussi **décrire le film** sans connaître son titre : la
+[recherche intelligente](#recherche-intelligente-ia) propose alors les films qui correspondent
+(« ✨ Suggestions de l'IA »).
 
 **Paiement simulé :** aucun argent n'est débité et les données de carte ne sont ni envoyées ni
 enregistrées. Il sera remplacé par Stripe en mode test.
@@ -138,6 +144,7 @@ et peut aussi **les modifier ou les supprimer** (affichage, création et mise à
 | POST 🔒 | `/api/avis` | Noter un film vu avec SON billet, une fois la séance passée (notes de 1 à 5) |
 | PUT 🔒 | `/api/avis/:id` | Modifier SON avis |
 | DELETE 🔒 | `/api/avis/:id` | Supprimer SON avis |
+| GET | `/api/recherche?q=…` | Recherche intelligente : les films qui correspondent à une description |
 
 🔒 : il faut être connecté. On peut réserver et commander sans compte, mais l'achat n'apparaît alors
 dans aucun « Mon compte ».
@@ -158,6 +165,33 @@ dans aucun « Mon compte ».
 Le serveur **vérifie tout** ce que le site lui envoie et **calcule lui-même les prix** : on ne peut ni
 réserver une place déjà vendue, ni changer un prix en modifiant la page.
 
+### Recherche intelligente (IA)
+
+On peut décrire un film avec ses propres mots, en français ou en anglais : « un prof seul dans
+l'espace » → *Project Hail Mary*, « a jazz pianist falls in love » → *La La Land*, « le film avec
+Zendaya » → ses 4 films. **Gratuit et sans clé** : un petit modèle d'IA open source
+([multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small)) tourne directement
+dans le serveur (`backend/recherche.js`), aucune donnée n'est envoyée à un service extérieur.
+
+1. **Embeddings** : le modèle transforme un texte en une liste de 384 nombres qui résume son
+   **sens**. Deux textes au sens proche donnent des listes proches, même sans mot en commun
+   (« prof » ≈ « professeur », « espace » ≈ « vaisseau »).
+2. **Au démarrage**, le serveur calcule la liste de chaque film à partir de son titre, son genre,
+   son résumé (FR et EN), ses acteurs et ses mots-clés (colonnes `acteurs` et `mots_cles`).
+3. **À chaque recherche**, il calcule la liste de la phrase tapée et la compare à celle de chaque
+   film (similarité cosinus). Il garde les films qui se détachent nettement d'un film « moyen » :
+   une phrase sans rapport (« recette de pizza ») ne propose aucun film.
+4. Les noms propres (acteurs, réalisateur) sont aussi cherchés mot à mot : l'IA les comprend mal.
+
+Le site n'interroge l'IA que si les titres ne suffisent pas (aucun titre trouvé, ou une description
+de 3 mots ou plus), après une courte pause dans la frappe. Si l'IA ne répond pas, la recherche par
+titre continue de marcher.
+
+**Choix du modèle** : nous en avons comparé deux sur 9 descriptions de nos films ;
+multilingual-e5-small trouve le bon film en premier 9 fois sur 9 (paraphrase-multilingual-MiniLM :
+7 sur 9). Une recherche prend environ 5 ms. Le serveur utilise alors environ 550 Mo de mémoire
+(dont ~200 Mo pour le dictionnaire de 250 000 morceaux de mots, qui couvre une centaine de langues).
+
 ### Base de données (PostgreSQL)
 
 Toutes les données sont dans une base **PostgreSQL** hébergée chez Neon. Les tables sont décrites
@@ -165,7 +199,7 @@ dans `backend/schema.sql` :
 
 | Table | Contenu |
 |---|---|
-| `films`, `produits`, `actualites`, `salle` | Le catalogue (copié depuis `backend/donnees/*.json` par `npm run db:installer`) |
+| `films`, `produits`, `actualites`, `salle` | Le catalogue (copié depuis `backend/donnees/*.json` par `npm run db:installer`). Chaque film a aussi ses acteurs et des mots-clés, pour la recherche intelligente |
 | `seances` | Le programme : 3 séances par jour et par film à l'affiche, dans l'une des 10 salles |
 | `reservations`, `places_reservees`, `reservation_snacks` | Une réservation, ses places et ses snacks |
 | `commandes`, `commande_articles` | Les commandes de la boutique |
@@ -198,16 +232,19 @@ npm run test:api    # tests du serveur (outil de test intégré à Node.js)
 npm run test:tout   # les deux, une seule fois
 ```
 
-- **Site (65 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
-  panier, barre des étapes, QR code, barre de recherche, bouton de langue, menu du téléphone,
+- **Site (70 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
+  panier, barre des étapes, QR code, barre de recherche (dont les suggestions de l'IA, avec un faux
+  serveur), bouton de langue, menu du téléphone,
   barre de chargement, formulaire de contact, modification et suppression des avis, connexion
   (le mot de passe n'est jamais gardé dans le navigateur) et jeton ajouté aux requêtes.
   Les fichiers de test sont à côté du code qu'ils testent (`*.spec.ts`).
-- **Serveur (25 tests)** : catalogue et actualités ; comptes (mot de passe enregistré seulement
+- **Serveur (30 tests)** : catalogue et actualités ; comptes (mot de passe enregistré seulement
   sous forme d'empreinte bcrypt, e-mail unique, mauvais mot de passe et jeton falsifié refusés) ;
   réservations (prix recalculé, **une place ne peut pas être vendue deux fois**, annulation
   seulement par son propriétaire, refusée moins de 2 h avant) ; avis (seulement pour un film vu
-  avec son billet, modifiables seulement par leur auteur) ; messages de contact invalides refusés.
+  avec son billet, modifiables seulement par leur auteur) ; messages de contact invalides refusés ;
+  recherche intelligente avec le vrai modèle (description en français et en anglais, acteur,
+  phrase sans rapport → aucun film).
   Les tests utilisent une copie temporaire des tables (un schéma `test_…`, effacé à la fin) :
   ils ne touchent pas aux vraies réservations.
 
@@ -261,8 +298,9 @@ Ce qui a été fait pour y arriver :
 cinnow/
 ├── backend/               Serveur Node.js + Express (l'API)
 │   ├── serveur.js         Point de départ : réglages et liste des routes
-│   ├── routes/            Une route par sujet (catalogue, achats, avis, comptes, contact)
+│   ├── routes/            Une route par sujet (catalogue, achats, avis, comptes, contact, recherche)
 │   ├── auth.js            Jetons de connexion (JWT) : création et vérification
+│   ├── recherche.js       Recherche intelligente : le modèle d'IA et la comparaison des films
 │   ├── seances.js         Calcul du programme et des places occupées
 │   ├── db.js              Connexion à la base PostgreSQL
 │   ├── schema.sql         Les tables de la base

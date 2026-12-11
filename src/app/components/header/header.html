@@ -66,7 +66,7 @@
         aria-controls="resultats-recherche"
         [attr.aria-expanded]="listeOuverte()"
         [attr.aria-activedescendant]="
-          listeOuverte() && resultats().length ? 'resultat-' + indexActif() : null
+          listeOuverte() && tousLesResultats().length ? 'resultat-' + indexActif() : null
         "
         [placeholder]="'menu.rechercher' | t"
         [value]="recherche()"
@@ -107,9 +107,15 @@
      (couleurs inversées), qui rendrait ce panneau illisible. -->
 @if (listeOuverte()) {
   <div class="resultats" [class.resultats--cache]="cache()">
-    @if (resultats().length) {
+    @if (tousLesResultats().length) {
       <ul id="resultats-recherche" role="listbox" [attr.aria-label]="'recherche.resultats' | t">
-        @for (film of resultats(); track film.id; let i = $index) {
+        @for (film of tousLesResultats(); track film.id; let i = $index) {
+          <!-- Après les titres : les films proposés par la recherche intelligente -->
+          @if (i === resultats().length) {
+            <li role="presentation" class="resultats__groupe">
+              ✨ {{ 'recherche.suggestions' | t }}
+            </li>
+          }
           <!-- mousedown (et pas click) : le clic arrive avant que le champ perde le focus et ferme la liste -->
           <li
             [id]="'resultat-' + i"
@@ -131,6 +137,13 @@
           </li>
         }
       </ul>
+      @if (suggestionsEnCours()) {
+        <p class="resultats__ia" role="status">✨ {{ 'recherche.iaEnCours' | t }}</p>
+      }
+    } @else if (suggestionsEnCours()) {
+      <p id="resultats-recherche" class="resultats__ia" role="status">
+        ✨ {{ 'recherche.iaEnCours' | t }}
+      </p>
     } @else {
       <p id="resultats-recherche" class="resultats__vide">
         {{ 'recherche.aucun' | t: { q: recherche().trim() } }}
@@ -174,7 +187,10 @@
   @if (recherche().trim()) {
     <!-- Pendant la frappe : les films trouvés à la place des liens -->
     <ul class="menu-mobile__films" [attr.aria-label]="'recherche.resultats' | t">
-      @for (film of resultats(); track film.id) {
+      @for (film of tousLesResultats(); track film.id; let i = $index) {
+        @if (i === resultats().length) {
+          <li class="menu-mobile__groupe">✨ {{ 'recherche.suggestions' | t }}</li>
+        }
         <li>
           <a [routerLink]="['/film', film.id]" (click)="fermerMenu()">
             <img [src]="film.affiche" alt="" width="600" height="900" />
@@ -185,7 +201,12 @@
           </a>
         </li>
       } @empty {
-        <li class="menu-mobile__vide">{{ 'recherche.aucun' | t: { q: recherche().trim() } }}</li>
+        @if (!suggestionsEnCours()) {
+          <li class="menu-mobile__vide">{{ 'recherche.aucun' | t: { q: recherche().trim() } }}</li>
+        }
+      }
+      @if (suggestionsEnCours()) {
+        <li class="menu-mobile__vide" role="status">✨ {{ 'recherche.iaEnCours' | t }}</li>
       }
     </ul>
   } @else {

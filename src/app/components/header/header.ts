@@ -2,6 +2,8 @@ import { Component, ElementRef, computed, effect, inject, signal, viewChild } fr
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CleTraduction, infosLangue, langueActive } from '../../i18n/langue';
 import { Traduction } from '../../i18n/traduire.pipe';
+import { Film } from '../../models/film';
+import { Api } from '../../services/api';
 import { Catalogue } from '../../services/catalogue';
 import { Panier } from '../../services/panier';
 
@@ -9,6 +11,8 @@ import { Panier } from '../../services/panier';
 const simplifier = (texte: string) => texte.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const MAX_RESULTATS = 6;
+// On attend une courte pause dans la frappe avant d'interroger l'IA (pas une requête par lettre)
+export const DELAI_IA = 350; // ms
 
 // Les pages du menu (ordinateur et téléphone)
 const LIENS: { route: string; cle: CleTraduction }[] = [
@@ -30,6 +34,7 @@ const LIENS: { route: string; cle: CleTraduction }[] = [
 export class Header {
   private readonly router = inject(Router);
   private readonly catalogue = inject(Catalogue);
+  private readonly api = inject(Api);
 
   protected readonly liens = LIENS;
 
@@ -54,6 +59,8 @@ export class Header {
     window
       .matchMedia?.('(min-width: 1201px)')
       .addEventListener('change', (e) => e.matches && this.fermerMenu());
+    // Recherche intelligente (voir plus bas)
+    effect((nettoyer) => this.demanderSuggestions(nettoyer));
   }
 
   protected basculerMenu(): void {
@@ -97,7 +104,7 @@ export class Header {
   protected readonly ouverte = signal(false); // le champ a le focus
   protected readonly indexActif = signal(0); // résultat surligné (flèches ↑ ↓)
 
-  // Films dont le titre, le réalisateur ou le genre contient tous les mots tapés.
+  // Films dont le titre, le réalisateur, le genre ou un acteur contient tous les mots tapés.
   // On cherche aussi dans le titre de l'autre langue (« Dune : Deuxième partie » / « Dune: Part Two »).
   protected readonly resultats = computed(() => {
     const mots = simplifier(this.recherche()).split(/\s+/).filter(Boolean);
@@ -106,12 +113,62 @@ export class Header {
       .films()
       .filter((film) => {
         const texte = simplifier(
-          [film.titre, film.realisateur, film.genre, film.traductions?.en?.titre ?? ''].join(' '),
+          [
+            film.titre,
+            film.realisateur,
+            film.genre,
+            film.traductions?.en?.titre ?? '',
+            ...(film.acteurs ?? []),
+          ].join(' '),
         );
         return mots.every((mot) => texte.includes(mot));
       })
       .slice(0, MAX_RESULTATS);
   });
+
+  // ---------- Recherche intelligente ----------
+  // Quand les titres ne suffisent pas (rien trouvé, ou une vraie description de 3 mots ou plus),
+  // on demande au serveur les films dont le SENS est proche de ce qui est tapé : son petit modèle
+  // d'IA comprend « un prof seul dans l'espace » → Project Hail Mary (voir backend/recherche.js).
+  protected readonly suggestions = signal<Film[]>([]);
+  protected readonly suggestionsEnCours = signal(false);
+
+  private demanderSuggestions(nettoyer: (fn: () => void) => void): void {
+    const question = this.recherche().trim();
+    const trouves = this.resultats();
+    const utile = question.length >= 3 && (!trouves.length || question.split(/\s+/).length >= 3);
+    this.suggestions.set([]);
+    this.suggestionsEnCours.set(utile);
+    if (!utile) return;
+
+    let perime = false; // l'utilisateur a continué à taper : cette réponse ne sert plus
+    const minuteur = setTimeout(async () => {
+      try {
+        const reponse = await this.api.rechercher(question);
+        if (perime) return;
+        const dejaAffiches = new Set(trouves.map((film) => film.id));
+        this.suggestions.set(
+          reponse
+            .map(({ id }) => this.catalogue.films().find((film) => film.id === id))
+            .filter((film): film is Film => !!film && !dejaAffiches.has(film.id)),
+        );
+      } catch {
+        // IA indisponible : on garde simplement la recherche par titre
+      } finally {
+        if (!perime) this.suggestionsEnCours.set(false);
+      }
+    }, DELAI_IA);
+    nettoyer(() => {
+      perime = true;
+      clearTimeout(minuteur);
+    });
+  }
+
+  // Titres trouvés puis suggestions de l'IA : une seule liste pour le clavier (↑ ↓ Entrée)
+  protected readonly tousLesResultats = computed(() => [
+    ...this.resultats(),
+    ...this.suggestions(),
+  ]);
 
   // La liste s'affiche quand le champ a le focus et qu'on a tapé quelque chose
   protected readonly listeOuverte = computed(
@@ -126,7 +183,7 @@ export class Header {
 
   // Flèches ↑ ↓ : on passe d'un résultat à l'autre (et on revient au début après le dernier)
   protected deplacer(pas: number, evenement: Event): void {
-    const nombre = this.resultats().length;
+    const nombre = this.tousLesResultats().length;
     if (!nombre) return;
     evenement.preventDefault(); // sinon le curseur saute au début ou à la fin du texte
     this.indexActif.update((i) => (i + pas + nombre) % nombre);
@@ -134,7 +191,7 @@ export class Header {
 
   // Entrée ou clic : on ouvre la fiche du film choisi et on vide la recherche
   protected ouvrirResultat(index: number): void {
-    const film = this.resultats()[index];
+    const film = this.tousLesResultats()[index];
     if (!film) return;
     this.router.navigate(['/film', film.id]);
     this.recherche.set('');

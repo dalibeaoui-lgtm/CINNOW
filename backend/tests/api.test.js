@@ -99,6 +99,8 @@ describe('Catalogue', () => {
     const films = await (await fetch(`${API}/films`)).json();
     assert.ok(films.length >= 9);
     assert.ok(films.every((f) => f.titre && f.traductions?.en?.synopsis));
+    // Acteurs et mots-clés : utilisés par la recherche intelligente
+    assert.ok(films.every((f) => Array.isArray(f.acteurs) && f.motsCles?.length));
   });
 
   it('GET /actualites renvoie les articles du plus récent au plus ancien, traduits', async () => {
@@ -384,5 +386,44 @@ describe('Avis et contact', () => {
       body: '{oups',
     });
     assert.equal(reponse.status, 400);
+  });
+});
+
+// Le vrai modèle d'IA tourne (téléchargé dans backend/.modeles au premier lancement) :
+// ces tests prennent quelques secondes de plus, le temps qu'il calcule les films.
+describe('Recherche intelligente', () => {
+  const chercher = async (q) => {
+    const reponse = await fetch(`${API}/recherche?q=${encodeURIComponent(q)}`);
+    return { statut: reponse.status, corps: await reponse.json() };
+  };
+
+  it('retrouve un film à partir d’une description', { timeout: 600_000 }, async () => {
+    const { statut, corps } = await chercher('un prof seul dans l’espace');
+    assert.equal(statut, 200);
+    assert.equal(corps[0].id, 3); // Project Hail Mary
+  });
+
+  it('comprend aussi l’anglais', async () => {
+    const { corps } = await chercher('a jazz pianist falls in love with an actress');
+    assert.equal(corps[0].id, 6); // La La Land
+  });
+
+  it('retrouve les films d’un acteur', async () => {
+    const { corps } = await chercher('le film avec Zendaya');
+    assert.deepEqual(
+      corps.map((f) => f.id).sort((a, b) => a - b),
+      [1, 2, 10, 19],
+    );
+  });
+
+  it('ne propose rien pour une phrase sans rapport', async () => {
+    const { corps } = await chercher('recette de pizza margherita');
+    assert.deepEqual(corps, []);
+  });
+
+  it('refuse une question trop courte ou trop longue (400)', async () => {
+    assert.equal((await chercher('ab')).statut, 400);
+    assert.equal((await chercher('x'.repeat(201))).statut, 400);
+    assert.equal((await fetch(`${API}/recherche`)).status, 400);
   });
 });
