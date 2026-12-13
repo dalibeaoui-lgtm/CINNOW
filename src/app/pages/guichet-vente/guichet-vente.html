@@ -1,0 +1,184 @@
+<app-entete-guichet />
+
+@if (vente(); as v) {
+  <!-- Vente enregistrée : montant à encaisser, puis un billet par place (imprimés) -->
+  <section class="page vendu">
+    <div class="succes sans-impression">
+      <span class="succes__rond" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </span>
+      <h1 class="grand-titre succes__titre">{{ 'guichet.ok' | t }}</h1>
+      <p class="succes__total" role="status">
+        {{ 'guichet.aEncaisser' | t: { total: formaterPrix(v.total) } }}
+      </p>
+      <div class="succes__actions">
+        <button #boutonImprimer type="button" class="bouton bouton--plein" (click)="imprimer()">
+          {{ 'guichet.imprimer' | t }}
+        </button>
+        <a class="bouton" routerLink="/guichet">{{ 'guichet.nouvelle' | t }}</a>
+      </div>
+    </div>
+
+    <!-- Billets : toujours en anglais et toujours de la même taille, quelle que soit la langue du
+         site (une seule imprimante au comptoir, des billets identiques) -->
+    <div class="billets" lang="en">
+      @for (b of billets(); track b.place) {
+        @let l = libellesBillet;
+        <!-- Un billet de cinéma : la partie principale, puis le talon (QR code) après les pointillés -->
+        <article class="billet">
+          <div class="billet__principal">
+            <p class="billet__haut">
+              <span class="billet__marque">CINNOW</span>
+              <span class="billet__entree">{{ b.entree }}</span>
+            </p>
+            <h2 class="billet__titre">{{ b.titre }}</h2>
+            <p class="billet__date">{{ b.date }}</p>
+            <dl class="billet__cases">
+              <div>
+                <dt>{{ l.salle }}</dt>
+                <dd>{{ b.salle }}</dd>
+              </div>
+              <div>
+                <dt>{{ l.place }}</dt>
+                <dd class="billet__place">{{ b.place }}</dd>
+              </div>
+              <div>
+                <dt>{{ l.version }}</dt>
+                <dd>{{ b.version }}</dd>
+              </div>
+              <div>
+                <dt>{{ l.prix }}</dt>
+                <dd>
+                  {{ b.prix }} <small>{{ b.tarif }}</small>
+                </dd>
+              </div>
+            </dl>
+            <p class="billet__numero">{{ b.numero }}</p>
+          </div>
+          <div class="billet__talon">
+            <app-qr-code [numero]="b.id" [label]="b.code" />
+            <p class="billet__talon-place">{{ l.place }} {{ b.place }}</p>
+            <p class="billet__talon-texte">{{ l.entreeSalle }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+} @else if (seance() && film()) {
+  @let s = seance()!;
+  @let f = film()!;
+
+  <div class="reservation">
+    <div class="principal">
+      <a class="retour" routerLink="/guichet">{{ 'guichet.retour' | t }}</a>
+
+      <h1 class="grand-titre titre-page">{{ f.titre }}</h1>
+      <p class="infos">
+        <strong class="majuscule">{{
+          'resa.dateHeure' | t: { date: dateSeance(), heure: s.heure }
+        }}</strong>
+        · {{ 'version.' + s.version | t }} · {{ 'commun.salle' | t: { n: s.salle } }}
+      </p>
+
+      <section class="salle" aria-labelledby="titre-salle">
+        <h2 id="titre-salle" class="visuellement-cache">{{ 'resa.plan' | t }}</h2>
+        <app-plan-salle
+          [occupees]="occupees()"
+          [choisies]="choisies()"
+          [verification]="verification()"
+          (basculer)="basculerPlace($event)"
+        />
+      </section>
+    </div>
+
+    <!-- Récapitulatif : chaque place avec son tarif, puis le total à encaisser -->
+    <aside class="recap" aria-labelledby="titre-recap">
+      <h2 id="titre-recap" class="visuellement-cache">{{ 'guichet.recap' | t }}</h2>
+
+      <div class="recap__film">
+        <img [src]="f.affiche" alt="" width="600" height="900" />
+        <div>
+          <p class="etiquette">
+            {{ 'version.' + s.version | t }} · {{ 'commun.salle' | t: { n: s.salle } }}
+          </p>
+          <p class="recap__titre">{{ f.titre }}</p>
+          <p class="recap__date">
+            <span class="majuscule">{{ dateSeance() }}</span> · {{ s.heure }}
+          </p>
+        </div>
+      </div>
+
+      <div class="recap__lignes" aria-live="polite">
+        @for (p of places(); track p.place) {
+          <div class="tarif-place">
+            <button
+              type="button"
+              class="pastille"
+              [attr.aria-label]="'guichet.retirer' | t: { place: p.place }"
+              (click)="basculerPlace(p.place)"
+            >
+              {{ p.place }} <span aria-hidden="true">×</span>
+            </button>
+            <div
+              class="tarifs"
+              role="group"
+              [attr.aria-label]="'guichet.tarifDe' | t: { place: p.place }"
+            >
+              @for (tarif of tarifs; track tarif) {
+                <button
+                  type="button"
+                  class="tarif"
+                  [attr.aria-pressed]="p.tarif === tarif"
+                  [disabled]="tarif === 'enfant' && !enfantPermis()"
+                  (click)="changerTarif(p.place, tarif)"
+                >
+                  {{ 'guichet.tarif.' + tarif | t }}
+                </button>
+              }
+            </div>
+            <span class="tarif-place__prix">{{ formaterPrix(prix(p.tarif)) }}</span>
+          </div>
+        } @empty {
+          <p class="recap__vide">{{ 'guichet.aucunePlace' | t }}</p>
+        }
+      </div>
+
+      <p class="recap__note">
+        {{ 'guichet.justificatif' | t }}
+        @if (!enfantPermis()) {
+          <br />{{ 'guichet.enfantSoir' | t }}
+        }
+      </p>
+
+      <div class="recap__total">
+        <span>{{ 'commun.total' | t }}</span>
+        <span>{{ formaterPrix(total()) }}</span>
+      </div>
+
+      @if (erreur()) {
+        <p class="recap__erreur" role="alert">{{ erreur() }}</p>
+      }
+
+      <button
+        class="bouton bouton--or recap__bouton"
+        type="button"
+        [disabled]="!places().length || envoiEnCours()"
+        [attr.aria-busy]="envoiEnCours()"
+        (click)="encaisser()"
+      >
+        @if (envoiEnCours()) {
+          <span class="spinner" aria-hidden="true"></span> {{ 'guichet.enCours' | t }}
+        } @else {
+          {{ 'guichet.encaisser' | t: { total: formaterPrix(total()) } }}
+        }
+      </button>
+    </aside>
+  </div>
+} @else {
+  <!-- Séance inconnue ou déjà commencée -->
+  <section class="page introuvable">
+    <p class="etiquette">{{ 'commun.erreur404' | t }}</p>
+    <h1 class="grand-titre">{{ 'resa.introuvable' | t }}</h1>
+    <a class="bouton bouton--clair" routerLink="/guichet">{{ 'guichet.retour' | t }}</a>
+  </section>
+}

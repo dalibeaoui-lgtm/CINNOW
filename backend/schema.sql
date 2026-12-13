@@ -167,3 +167,17 @@ alter table avis add column if not exists
   utilisateur_id bigint references utilisateurs (id) on delete set null;
 create index if not exists reservations_utilisateur on reservations (utilisateur_id);
 create index if not exists commandes_utilisateur on commandes (utilisateur_id);
+
+-- ---------- Guichet (vente au comptoir par le personnel) ----------
+
+-- Tarifs réduits, appliqués seulement au comptoir, sur justificatif (la vente en ligne est au plein tarif)
+alter table salle add column if not exists prix_etudiant numeric(8, 3) not null default 9;
+alter table salle add column if not exists prix_enfant numeric(8, 3) not null default 8;
+
+-- Le tarif de chaque place vendue (en ligne : toujours « plein »)
+alter table places_reservees add column if not exists
+  tarif text not null default 'plein' check (tarif in ('plein', 'etudiant', 'enfant'));
+
+-- Vente au guichet : le compte du personnel (e-mail en @cinnow.com) qui a vendu les places
+alter table reservations add column if not exists
+  vendeur_id bigint references utilisateurs (id) on delete set null;

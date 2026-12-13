@@ -11,6 +11,7 @@ import routesAvis from './routes/avis.js';
 import routesCatalogue from './routes/catalogue.js';
 import routesComptes from './routes/comptes.js';
 import routesContact from './routes/contact.js';
+import routesGuichet from './routes/guichet.js';
 import routesRecherche from './routes/recherche.js';
 
 const PORT = process.env.PORT ?? 3000;
@@ -43,6 +44,7 @@ app.use('/api/avis', routesAvis); // /api/avis
 app.use('/api/comptes', routesComptes); // /api/comptes/inscription, /connexion, /moi
 app.use('/api/messages', routesContact); // /api/messages (formulaire de contact)
 app.use('/api/recherche', routesRecherche); // /api/recherche?q=… (recherche intelligente)
+app.use('/api/guichet', routesGuichet); // /api/guichet/ventes (personnel du cinéma)
 
 // Adresse inconnue
 app.use((req, res) => res.status(404).json({ message: `Aucune route ${req.method} ${req.path}.` }));

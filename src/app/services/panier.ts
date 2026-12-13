@@ -5,6 +5,20 @@ import { ecrireStockage, lireStockage } from '../utils/stockage';
 const CLE = 'cinnow-panier';
 const MAX_PAR_PRODUIT = 10;
 
+// Deux listes d'articles en une seule : un même produit voit ses quantités additionnées (10 au plus).
+// Sert à ajouter le panier de la boutique aux snacks d'une réservation, pour tout payer en une fois.
+export function fusionnerLignes(...listes: LigneProduit[][]): LigneProduit[] {
+  const fusion = new Map<number, LigneProduit>();
+  for (const { produit, quantite } of listes.flat()) {
+    const avant = fusion.get(produit.id)?.quantite ?? 0;
+    fusion.set(produit.id, { produit, quantite: Math.min(avant + quantite, MAX_PAR_PRODUIT) });
+  }
+  return [...fusion.values()];
+}
+
+export const totalLignes = (lignes: LigneProduit[]) =>
+  lignes.reduce((somme, l) => somme + l.produit.prix * l.quantite, 0);
+
 // Panier de la boutique (snacks, boissons, posters), gardé dans le navigateur.
 @Injectable({ providedIn: 'root' })
 export class Panier {
@@ -13,10 +27,12 @@ export class Panier {
   );
 
   readonly lignes = this.lignesModifiables.asReadonly();
+
+  // Tiroir du panier (panneau à droite) : il s'ouvre par-dessus la page en cours, sans la changer
+  private readonly ouvert = signal(false);
+  readonly estOuvert = this.ouvert.asReadonly();
   readonly nombre = computed(() => this.lignes().reduce((somme, l) => somme + l.quantite, 0));
-  readonly total = computed(() =>
-    this.lignes().reduce((somme, l) => somme + l.produit.prix * l.quantite, 0),
-  );
+  readonly total = computed(() => totalLignes(this.lignes()));
 
   constructor() {
     effect(() => ecrireStockage(CLE, this.lignes()));
@@ -41,6 +57,14 @@ export class Panier {
         ? lignes.map((l) => (l.produit.id === produit.id ? { ...l, quantite: nouvelle } : l))
         : [...lignes, { produit, quantite: nouvelle }];
     });
+  }
+
+  ouvrir(): void {
+    this.ouvert.set(true);
+  }
+
+  fermer(): void {
+    this.ouvert.set(false);
   }
 
   vider(): void {

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Produit } from '../models/produit';
-import { Panier } from './panier';
+import { Panier, fusionnerLignes, totalLignes } from './panier';
 
 const popcorn: Produit = {
   id: 1,
@@ -65,5 +65,31 @@ describe('services/Panier', () => {
     panier.ajouter(poster);
     TestBed.tick(); // laisse l'effet d'enregistrement s'exécuter
     expect(localStorage.getItem('cinnow-panier')).toContain('Poster The Batman');
+  });
+});
+
+// Réservation + panier de la boutique : une seule liste, un seul total
+describe('services/Panier – fusionnerLignes', () => {
+  it('additionne un même produit et garde les autres', () => {
+    const lignes = fusionnerLignes(
+      [{ produit: popcorn, quantite: 1 }],
+      [
+        { produit: popcorn, quantite: 2 },
+        { produit: poster, quantite: 1 },
+      ],
+    );
+    expect(lignes).toEqual([
+      { produit: popcorn, quantite: 3 },
+      { produit: poster, quantite: 1 },
+    ]);
+    expect(totalLignes(lignes)).toBe(3 * 7.5 + 25);
+  });
+
+  it('ne dépasse pas 10 par produit (limite du serveur)', () => {
+    const lignes = fusionnerLignes(
+      [{ produit: popcorn, quantite: 8 }],
+      [{ produit: popcorn, quantite: 5 }],
+    );
+    expect(lignes[0].quantite).toBe(10);
   });
 });

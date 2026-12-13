@@ -19,7 +19,7 @@ import { lireSalle } from './catalogue.js';
 const routeur = Router();
 
 // Code d'erreur de PostgreSQL quand une valeur unique existe déjà (ici : une place déjà vendue)
-const DEJA_EXISTANT = '23505';
+export const DEJA_EXISTANT = '23505';
 
 // [{ produitId: 2, quantite: 1 }] → [{ produit: {…}, quantite: 1 }], ou un message d'erreur
 export async function lireArticles(articles, categoriesPermises) {
@@ -51,30 +51,87 @@ export async function lireArticles(articles, categoriesPermises) {
 export const totalArticles = (lignes) =>
   lignes.reduce((somme, l) => somme + l.produit.prix * l.quantite, 0);
 
-const messagePlacesPrises = (places) =>
+export const messagePlacesPrises = (places) =>
   places.length > 1
     ? `Désolé, les places ${places.join(', ')} viennent d’être réservées par quelqu’un d’autre.`
     : `Désolé, la place ${places[0]} vient d’être réservée par quelqu’un d’autre.`;
 
+// Vérifie les places demandées pour une séance (en ligne et au guichet).
+// Renvoie null si tout va bien, sinon { statut, corps } : la réponse d'erreur à envoyer.
+export function erreurPlaces(salle, seance, places) {
+  if (!Array.isArray(places) || places.length === 0 || places.length > salle.maxPlaces) {
+    return { statut: 400, corps: { message: `Choisissez entre 1 et ${salle.maxPlaces} places.` } };
+  }
+  if (new Set(places).size !== places.length) {
+    return { statut: 400, corps: { message: 'Une même place est demandée deux fois.' } };
+  }
+
+  // Chaque place doit exister dans la salle : une rangée connue (A…H) et un numéro (1…14)
+  const existe = (place) =>
+    typeof place === 'string' &&
+    salle.rangees.includes(place[0]) &&
+    Number(place.slice(1)) >= 1 &&
+    Number(place.slice(1)) <= salle.placesParRangee &&
+    String(Number(place.slice(1))) === place.slice(1);
+  const inconnues = places.filter((p) => !existe(p));
+  if (inconnues.length) {
+    return { statut: 400, corps: { message: `Places inconnues : ${inconnues.join(', ')}.` } };
+  }
+
+  // Vérification rapide, pour un message clair dans le cas courant
+  const dejaPrises = places.filter((p) => seance.placesOccupees.includes(p));
+  if (dejaPrises.length) {
+    return {
+      statut: 409,
+      corps: { message: messagePlacesPrises(dejaPrises), placesPrises: dejaPrises },
+    };
+  }
+  return null;
+}
+
+// Une place a été prise par quelqu'un d'autre pendant l'enregistrement : la base a refusé
+// (erreur 23505). On répond 409 en disant lesquelles.
+export async function repondrePlacesPrises(res, seanceId, places) {
+  const prises = (
+    await requete(
+      'select place from places_reservees where seance_id = $1 and place = any($2::text[])',
+      [seanceId, places],
+    )
+  ).map((p) => p.place);
+  res.status(409).json({ message: messagePlacesPrises(prises), placesPrises: prises });
+}
+
 // Enregistre une réservation, ses places et ses snacks, dans une transaction déjà ouverte (client).
-// Utilisée par la route ci-dessous et par installer.js (billets du compte de démonstration).
+// Utilisée par la route ci-dessous, par le guichet et par installer.js (compte de démonstration).
 // LA protection importante : la clé unique (séance, place) de la table places_reservees. Si quelqu'un
 // a pris une de ces places entre-temps (même à la même seconde), la base refuse (erreur 23505)
 // et toute la transaction est annulée.
+// tarifs : le tarif de chaque place, dans le même ordre (au guichet) ; en ligne, tout au plein tarif.
+// vendeurId : le compte du personnel qui a vendu les places (au guichet).
 export async function enregistrerReservation(
   client,
-  { seanceId, places, lignes, total, utilisateurId = null },
+  {
+    seanceId,
+    places,
+    lignes = [],
+    total,
+    utilisateurId = null,
+    tarifs = places.map(() => 'plein'),
+    vendeurId = null,
+  },
 ) {
   const {
     rows: [reservation],
   } = await client.query(
-    'insert into reservations (seance_id, total, utilisateur_id) values ($1, $2, $3) returning id',
-    [seanceId, total, utilisateurId],
+    `insert into reservations (seance_id, total, utilisateur_id, vendeur_id)
+     values ($1, $2, $3, $4) returning id`,
+    [seanceId, total, utilisateurId, vendeurId],
   );
+  // Les deux unnest avancent ensemble : 1re place avec 1er tarif, 2e avec 2e…
   await client.query(
-    `insert into places_reservees (seance_id, place, reservation_id)
-     select $1, unnest($2::text[]), $3`,
-    [seanceId, places, reservation.id],
+    `insert into places_reservees (seance_id, place, reservation_id, tarif)
+     select $1, unnest($2::text[]), $3, unnest($4::text[])`,
+    [seanceId, places, reservation.id, tarifs],
   );
   for (const { produit, quantite } of lignes) {
     await client.query(
@@ -95,33 +152,11 @@ routeur.post('/reservations', refuserJetonInvalide, async (req, res) => {
   if (!seance) return res.status(404).json({ message: 'Séance introuvable.' });
   if (estPassee(seance)) return res.status(410).json({ message: 'Cette séance a déjà commencé.' });
 
-  if (!Array.isArray(places) || places.length === 0 || places.length > salle.maxPlaces) {
-    return res.status(400).json({ message: `Choisissez entre 1 et ${salle.maxPlaces} places.` });
-  }
-  if (new Set(places).size !== places.length) {
-    return res.status(400).json({ message: 'Une même place est demandée deux fois.' });
-  }
+  const probleme = erreurPlaces(salle, seance, places);
+  if (probleme) return res.status(probleme.statut).json(probleme.corps);
 
-  // Chaque place doit exister dans la salle : une rangée connue (A…H) et un numéro (1…14)
-  const existe = (place) =>
-    typeof place === 'string' &&
-    salle.rangees.includes(place[0]) &&
-    Number(place.slice(1)) >= 1 &&
-    Number(place.slice(1)) <= salle.placesParRangee &&
-    String(Number(place.slice(1))) === place.slice(1);
-  const inconnues = places.filter((p) => !existe(p));
-  if (inconnues.length)
-    return res.status(400).json({ message: `Places inconnues : ${inconnues.join(', ')}.` });
-
-  // Vérification rapide, pour un message clair dans le cas courant
-  const dejaPrises = places.filter((p) => seance.placesOccupees.includes(p));
-  if (dejaPrises.length) {
-    return res
-      .status(409)
-      .json({ message: messagePlacesPrises(dejaPrises), placesPrises: dejaPrises });
-  }
-
-  const { lignes, erreur } = await lireArticles(snacks, ['snack', 'boisson']);
+  // Snacks de la réservation + panier de la boutique (posters compris), payés avec les places
+  const { lignes, erreur } = await lireArticles(snacks);
   if (erreur) return res.status(400).json({ message: erreur });
   const total = places.length * salle.prixPlace + totalArticles(lignes);
 
@@ -138,13 +173,7 @@ routeur.post('/reservations', refuserJetonInvalide, async (req, res) => {
     res.status(201).json({ id, seanceId, places, snacks: lignes, total });
   } catch (erreurBase) {
     if (erreurBase.code !== DEJA_EXISTANT) throw erreurBase;
-    const prises = (
-      await requete(
-        'select place from places_reservees where seance_id = $1 and place = any($2::text[])',
-        [seanceId, places],
-      )
-    ).map((p) => p.place);
-    res.status(409).json({ message: messagePlacesPrises(prises), placesPrises: prises });
+    await repondrePlacesPrises(res, seanceId, places);
   }
 });
 

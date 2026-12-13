@@ -15,5 +15,7 @@
     10
   ],
   "prixPlace": 12,
+  "prixEtudiant": 9,
+  "prixEnfant": 8,
   "maxPlaces": 10
 }

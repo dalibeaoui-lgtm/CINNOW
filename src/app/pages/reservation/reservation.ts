@@ -10,8 +10,11 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Etapes } from '../../components/etapes/etapes';
+import { PlanSalle } from '../../components/plan-salle/plan-salle';
 import { Traduction } from '../../i18n/traduire.pipe';
+import { Produit } from '../../models/produit';
 import { Catalogue } from '../../services/catalogue';
+import { Panier, fusionnerLignes, totalLignes } from '../../services/panier';
 import { ReservationEnCours } from '../../services/reservation-en-cours';
 import { dateLongue, formaterPrix, seanceEstPassee } from '../../utils/formats';
 
@@ -23,7 +26,7 @@ const triPlaces = (a: string, b: string) =>
 
 @Component({
   selector: 'app-reservation',
-  imports: [RouterLink, Etapes, Traduction],
+  imports: [RouterLink, Etapes, PlanSalle, Traduction],
   templateUrl: './reservation.html',
   styleUrl: './reservation.scss',
 })
@@ -34,6 +37,7 @@ export class Reservation {
   private readonly router = inject(Router);
   private readonly enCours = inject(ReservationEnCours);
   private readonly catalogue = inject(Catalogue);
+  protected readonly panier = inject(Panier);
 
   // Une séance déjà commencée ne peut plus être réservée (la page affiche « Séance introuvable »)
   protected readonly seance = computed(() => {
@@ -68,12 +72,9 @@ export class Reservation {
     return seance ? dateLongue(seance.date) : '';
   });
 
-  // ---------- Plan de la salle (envoyé par le serveur) ----------
+  // ---------- Plan de la salle (dessiné par le composant app-plan-salle) ----------
   private readonly salle = this.catalogue.salle();
-  protected readonly rangees = this.salle.rangees;
-  protected readonly numeros = Array.from({ length: this.salle.placesParRangee }, (_, i) => i + 1);
-  protected readonly allees = this.salle.alleesApres;
-  protected readonly maxPlaces = this.salle.maxPlaces;
+  private readonly maxPlaces = this.salle.maxPlaces;
   protected readonly prixPlace = this.salle.prixPlace;
   protected readonly occupees = computed(() => new Set(this.seance()?.placesOccupees ?? []));
 
@@ -122,11 +123,18 @@ export class Reservation {
 
   // Total affiché pendant le choix. Au paiement, c'est le serveur qui recalcule le vrai prix.
   protected readonly totalPlaces = computed(() => this.places().length * this.prixPlace);
-  protected readonly total = computed(
-    () =>
-      this.totalPlaces() +
-      this.lignesSnacks().reduce((somme, l) => somme + l.produit.prix * l.quantite, 0),
+  // Le panier de la boutique sera payé avec la séance : il apparaît dans le récapitulatif et le total
+  protected readonly lignesAffichees = computed(() =>
+    fusionnerLignes(this.lignesSnacks(), this.panier.lignes()),
   );
+  protected readonly total = computed(
+    () => this.totalPlaces() + totalLignes(this.lignesAffichees()),
+  );
+
+  // Nom d'un produit dans la langue choisie
+  protected nomProduit(produit: Produit): string {
+    return this.catalogue.nomProduit(produit);
+  }
 
   protected readonly formaterPrix = formaterPrix;
 

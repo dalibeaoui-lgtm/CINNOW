@@ -189,7 +189,8 @@ body.sans-defilement {
 // ---------- Impression (ex. e-billet en PDF) : on garde seulement le contenu de la page ----------
 @media print {
   app-header,
-  app-footer {
+  app-footer,
+  app-entete-guichet {
     display: none !important;
   }
 

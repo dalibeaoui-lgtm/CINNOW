@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { ResolveFn, Routes } from '@angular/router';
 import { CleTraduction, t } from './i18n/langue';
+import { reservePersonnel } from './services/acces-personnel';
 import { ActualitesService } from './services/actualites';
 import { Catalogue } from './services/catalogue';
 
@@ -21,6 +22,13 @@ const titreReservation: ResolveFn<string> = (route) => {
   const catalogue = inject(Catalogue);
   const film = catalogue.film(catalogue.seance(Number(route.paramMap.get('seanceId')))?.filmId);
   return film ? t('titre.reservation', { titre: film.titre }) : t('titre.seanceIntrouvable');
+};
+
+// Titre de l'onglet d'une vente au guichet : « Guichet · Whiplash — CINNOW »
+const titreGuichetVente: ResolveFn<string> = (route) => {
+  const catalogue = inject(Catalogue);
+  const film = catalogue.film(catalogue.seance(Number(route.paramMap.get('seanceId')))?.filmId);
+  return film ? t('titre.guichetVente', { titre: film.titre }) : t('titre.seanceIntrouvable');
 };
 
 // Titre de l'onglet d'un article : son titre. On attend les articles (demandés au serveur
@@ -94,6 +102,19 @@ export const routes: Routes = [
     path: 'mon-compte',
     title: titre('titre.monCompte'),
     loadComponent: () => import('./pages/mon-compte/mon-compte').then((m) => m.MonCompte),
+  },
+  // Guichet : vente au comptoir, réservé au personnel du cinéma (hors du sitemap public)
+  {
+    path: 'guichet',
+    title: titre('titre.guichet'),
+    canActivate: [reservePersonnel],
+    loadComponent: () => import('./pages/guichet/guichet').then((m) => m.Guichet),
+  },
+  {
+    path: 'guichet/:seanceId',
+    title: titreGuichetVente,
+    canActivate: [reservePersonnel],
+    loadComponent: () => import('./pages/guichet-vente/guichet-vente').then((m) => m.GuichetVente),
   },
   { path: '**', redirectTo: '' }, // adresse inconnue : retour à l'accueil
 ];

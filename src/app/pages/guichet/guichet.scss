@@ -1,0 +1,228 @@
+// Guichet, page 1 : liste des films du jour (fond clair, comme les pages publiques)
+.guichet {
+  padding-top: 48px; // pas de menu fixe au-dessus : seulement la barre du guichet
+  padding-bottom: 96px;
+}
+
+// Titre plus petit que sur les pages publiques : les films doivent apparaître tout de suite
+.guichet .grand-titre {
+  font-size: clamp(40px, 4.5vw, 64px);
+}
+
+.intro {
+  max-width: 560px;
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--gris);
+}
+
+// Jours (pastilles) à gauche, filtre par titre à droite
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 24px;
+  margin: 28px 0 8px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--trait);
+}
+
+.filtre-titre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 240px;
+  padding: 10px 16px;
+  border: 1px solid var(--noir);
+  border-radius: 999px;
+
+  svg {
+    width: 16px;
+    flex: none;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 16px; // 16 px : pas de zoom automatique sur une tablette
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--noir);
+    outline-offset: 2px;
+  }
+}
+
+// ---------- Films : une grille de cartes côte à côte, comme sur l'accueil ----------
+// Le nombre de films par ligne dépend de la largeur de l'écran : une carte doit toujours faire au
+// moins ~216 px, pour que ses 2 boutons de séance tiennent côte à côte sans que le texte déborde.
+.films {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); // grand écran
+  gap: 32px 20px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.film {
+  container-type: inline-size; // les boutons s'adaptent à la largeur de LEUR carte (voir @container)
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.film__affiche {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  margin-bottom: 8px;
+  object-fit: cover;
+  background: var(--cacao);
+}
+
+// Titre sur 2 lignes au plus, et toujours la place de 2 lignes : les boutons des films d'une même
+// ligne commencent tous à la même hauteur
+.film__titre {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 2.4em;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.film__infos {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--gris);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Les séances : 2 boutons côte à côte (assez grands pour un doigt sur la tablette du comptoir)
+.horaires {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Carte trop étroite (petit téléphone) : un bouton par ligne, sur toute la largeur
+@container (max-width: 215px) {
+  .horaires {
+    grid-template-columns: 1fr;
+  }
+}
+
+.horaire {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--noir);
+  color: var(--noir);
+  text-decoration: none;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+
+  strong {
+    font-family: 'Inter Tight', 'Inter', Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  // La version (VF / VO) à côté de l'heure
+  small {
+    margin-left: 2px;
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  span {
+    font-size: 12px;
+    line-height: 1.3;
+    overflow-wrap: anywhere; // jamais de texte qui sort du bouton
+  }
+}
+
+a.horaire:hover,
+a.horaire:focus-visible {
+  border-color: var(--or);
+  background: var(--or);
+}
+
+.horaire__libres {
+  color: var(--gris);
+  font-weight: 600;
+}
+
+a.horaire:hover .horaire__libres,
+a.horaire:focus-visible .horaire__libres {
+  color: var(--noir);
+}
+
+.horaire--complet {
+  border-color: var(--trait);
+  color: var(--gris);
+
+  strong {
+    text-decoration: line-through;
+  }
+}
+
+.vide {
+  grid-column: 1 / -1;
+  padding: 48px 0;
+  font-size: 17px;
+  color: var(--gris);
+}
+
+// ---------- Moins de films par ligne quand l'écran rétrécit ----------
+@media (max-width: 1299px) {
+  .films {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// Tablette
+@media (max-width: 999px) {
+  .films {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 16px;
+  }
+}
+
+// Téléphone : 2 films par ligne (sur un petit téléphone, leurs boutons passent l'un sous l'autre)
+@media (max-width: 739px) {
+  .films {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+
+  .filtre-titre {
+    width: 100%;
+  }
+}

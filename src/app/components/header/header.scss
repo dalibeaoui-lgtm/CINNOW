@@ -30,6 +30,20 @@
   }
 }
 
+// « Panier (2) » : un bouton (il ouvre le tiroir sans changer de page), habillé comme les liens
+.header__panier {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
 .header--cache {
   transform: translateY(-110%);
 }

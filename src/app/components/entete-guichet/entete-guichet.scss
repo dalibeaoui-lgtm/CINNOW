@@ -1,0 +1,148 @@
+// Barre noire du guichet, collée en haut de l'écran (couleurs de la charte : noir, blanc, or)
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: block;
+}
+
+.entete {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  padding: 10px var(--marge);
+  background: var(--noir);
+  color: var(--blanc);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+
+  p {
+    margin: 0;
+  }
+}
+
+.entete__logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-self: start;
+  color: var(--blanc);
+  text-decoration: none;
+
+  svg {
+    width: 120px;
+    height: auto;
+    fill: currentColor;
+  }
+}
+
+.entete__espace {
+  padding: 4px 10px;
+  background: var(--or);
+  color: var(--noir);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.entete__horloge {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  color: #a29e93;
+
+  strong {
+    font-family: 'Inter Tight', 'Inter', Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--blanc);
+  }
+}
+
+.majuscule::first-letter {
+  text-transform: uppercase;
+}
+
+.entete__droite {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 18px;
+}
+
+.entete__employe {
+  font-size: 13px;
+  color: #a29e93;
+}
+
+.entete__langue {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.entete__sortir {
+  padding: 9px 14px;
+}
+
+// Tablette du comptoir en portrait, téléphone : la date passe sous le reste
+@media (max-width: 900px) {
+  .entete {
+    grid-template-columns: 1fr auto;
+  }
+
+  .entete__horloge {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .entete__employe {
+    display: none;
+  }
+}
+
+// Téléphone : tout plus compact, pour que le bouton de déconnexion reste dans l'écran
+@media (max-width: 600px) {
+  .entete {
+    gap: 8px 12px;
+  }
+
+  .entete__logo {
+    gap: 8px;
+
+    svg {
+      width: 84px;
+    }
+  }
+
+  .entete__espace {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  .entete__droite {
+    gap: 12px;
+  }
+
+  .entete__sortir {
+    padding: 7px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}

@@ -9,7 +9,7 @@ import { Api, messageErreur } from '../../services/api';
 import { Catalogue } from '../../services/catalogue';
 import { Compte } from '../../services/compte';
 import { DernierAchat, MoyenPaiement } from '../../services/dernier-achat';
-import { Panier } from '../../services/panier';
+import { Panier, fusionnerLignes, totalLignes } from '../../services/panier';
 import { ReservationEnCours } from '../../services/reservation-en-cours';
 import { dateLongue, formaterPrix, seanceEstPassee } from '../../utils/formats';
 import { debutDuModeTest, estModeTest } from '../../utils/mode-test';
@@ -52,6 +52,8 @@ export class Paiement {
 
   protected readonly estBoutique = computed(() => this.commande() === 'boutique');
 
+  protected readonly prixPlace = this.catalogue.salle().prixPlace;
+
   // ---------- Ce qu'on paie ----------
   protected readonly reservation = computed(() =>
     this.estBoutique() ? null : this.reservationEnCours.reservation(),
@@ -64,17 +66,25 @@ export class Paiement {
   });
   protected readonly film = computed(() => this.catalogue.film(this.seance()?.filmId));
 
+  // Pour une séance, le panier de la boutique est ajouté aux snacks de la réservation :
+  // tout est payé ensemble (un seul total) et retiré au comptoir le jour de la séance.
   protected readonly lignes = computed(() =>
-    this.estBoutique() ? this.panier.lignes() : (this.reservation()?.snacks ?? []),
+    this.estBoutique()
+      ? this.panier.lignes()
+      : fusionnerLignes(this.reservation()?.snacks ?? [], this.panier.lignes()),
+  );
+  // Nombre d'articles venus du panier de la boutique (petite note dans le récapitulatif)
+  protected readonly articlesDuPanier = computed(() =>
+    this.estBoutique() ? 0 : this.panier.nombre(),
   );
   protected readonly total = computed(() =>
-    this.estBoutique() ? this.panier.total() : (this.reservation()?.total ?? 0),
+    this.estBoutique()
+      ? this.panier.total()
+      : (this.reservation()?.places.length ?? 0) * this.prixPlace + totalLignes(this.lignes()),
   );
   protected readonly rienAPayer = computed(() =>
     this.estBoutique() ? !this.panier.nombre() : !this.seance(),
   );
-
-  protected readonly prixPlace = this.catalogue.salle().prixPlace;
 
   // ---------- Formulaire ----------
   // « libelle » : clé du texte, traduite dans le HTML
@@ -200,10 +210,11 @@ export class Paiement {
       const reservation = await this.api.creerReservation({
         seanceId: brouillon.seanceId,
         places: brouillon.places,
-        snacks: brouillon.snacks.map((l) => ({ produitId: l.produit.id, quantite: l.quantite })),
+        snacks: this.lignes().map((l) => ({ produitId: l.produit.id, quantite: l.quantite })),
       });
       this.compte.ajouterBillet(reservation);
       this.reservationEnCours.vider();
+      this.panier.vider(); // ses articles font maintenant partie de la réservation
       this.dernierAchat.enregistrer({ type: 'reservation', reservation, email, moyen });
       // Les places réservées passent en « occupées » pour la suite de la visite
       this.catalogue.actualiserSeance(reservation.seanceId);

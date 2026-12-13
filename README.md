@@ -35,7 +35,8 @@ npm run format:check   # vérifie la mise en forme avec Prettier
 
 **Pour tester sans vraies données :** tapez `admin` dans les champs de paiement. Dans « Mon compte »,
 le **compte de démonstration** `admin` / `admin` (créé par `npm run db:installer`) a déjà un billet à
-venir et deux séances passées à noter.
+venir et deux séances passées à noter. Pour le **guichet** (personnel du cinéma) : `guichet@cinnow.com`
+/ `guichet`.
 
 ## Choix du framework
 
@@ -77,9 +78,10 @@ Aucune librairie de style ni d'animation : tout est écrit en SCSS et en TypeScr
 | Accueil | `/` | Films à la une en plein écran (parallaxe), films à l'affiche, prochaines sorties |
 | Fiche film | `/film/:id` | Bande-annonce YouTube, séances des 7 prochains jours, synopsis, avis des spectateurs |
 | Réservation | `/reservation/:seanceId` | Choix des places sur le plan de la salle, snacks en option, total en dinars |
-| Paiement | `/paiement` | Carte bancaire, e-Dinar ou au comptoir ; vérification des champs ; récapitulatif |
+| Paiement | `/paiement` | Carte bancaire, e-Dinar ou au comptoir ; vérification des champs ; récapitulatif. Pour une séance, le panier de la boutique est ajouté : un seul total |
 | Confirmation | `/confirmation` | E-billet avec QR code, téléchargement en PDF, ajout au calendrier (.ics) |
 | Boutique | `/boutique` | Filtres par catégorie, panier (gardé dans le navigateur), commande à retirer au comptoir |
+| Guichet (personnel) | `/guichet`, `/guichet/:seanceId` | Vente de places au comptoir : films du jour → séance → places et tarif de chaque place → encaissement → un billet imprimé par place ([détails](#guichet-personnel-du-cinéma)) |
 | Mon compte | `/mon-compte` | Connexion / inscription, e-billets, **annulation d'une réservation** (jusqu'à 2 h avant), commandes, notation des films vus, **modification et suppression de ses avis**, profil |
 | Actualités | `/actualites` | Article à la une, liste des articles, filtre par thème |
 | Article | `/actualites/:id` | Texte complet, lien vers le film concerné, 3 autres articles à lire |
@@ -145,8 +147,9 @@ et peut aussi **les modifier ou les supprimer** (affichage, création et mise à
 | PUT 🔒 | `/api/avis/:id` | Modifier SON avis |
 | DELETE 🔒 | `/api/avis/:id` | Supprimer SON avis |
 | GET | `/api/recherche?q=…` | Recherche intelligente : les films qui correspondent à une description |
+| POST 👤 | `/api/guichet/ventes` | Vente au comptoir : places et tarif de chaque place (plein, étudiant, moins de 12 ans) |
 
-🔒 : il faut être connecté. On peut réserver et commander sans compte, mais l'achat n'apparaît alors
+🔒 : il faut être connecté. 👤 : il faut être connecté avec un compte du personnel (`@cinnow.com`). On peut réserver et commander sans compte, mais l'achat n'apparaît alors
 dans aucun « Mon compte ».
 
 ### Comptes (bcrypt + JWT)
@@ -164,6 +167,38 @@ dans aucun « Mon compte ».
 
 Le serveur **vérifie tout** ce que le site lui envoie et **calcule lui-même les prix** : on ne peut ni
 réserver une place déjà vendue, ni changer un prix en modifiant la page.
+
+### Guichet (personnel du cinéma)
+
+Un spectateur arrive au cinéma sans réservation : l'employé de l'accueil lui vend ses places sur
+une interface à part, sans bande-annonce, avis ni boutique.
+
+1. Il se connecte dans « Mon compte » avec son compte du personnel : il arrive sur `/guichet`.
+   Le menu et le pied de page du site sont remplacés par une barre noire (date et heure, employé
+   connecté, déconnexion).
+2. **Films du jour** : chaque film avec ses séances et le nombre de places libres (mis à jour
+   chaque minute). Pastilles pour les jours suivants, filtre par titre.
+3. **Un clic sur l'heure** ouvre le plan de la salle : le même que sur le site (composant
+   `plan-salle`, partagé), sur le même fond noir.
+4. Pour chaque place : **plein tarif** (12 DT), **étudiant** (9 DT) ou **moins de 12 ans** (8 DT,
+   séances avant 20 h), sur justificatif. Les prix viennent de `backend/donnees/salle.json` (les
+   mêmes que sur la page À propos).
+5. **Encaisser** : le serveur vérifie et calcule le total, puis la page montre le montant à
+   encaisser et **un billet par place** (QR code), imprimés avec la fenêtre d'impression
+   (un billet par page, rien d'autre n'est imprimé).
+
+Les places vendues au guichet sont enregistrées comme les réservations en ligne (avec le tarif de
+chaque place et l'employé qui a vendu) : elles sont aussitôt prises sur le site, et **une place
+ne peut pas être vendue deux fois**, ni en ligne ni au comptoir.
+
+**Comptes du personnel** : un compte dont l'e-mail finit par **`@cinnow.com`**. Le serveur le
+vérifie dans la base à chaque vente (le site ne peut pas se déclarer « personnel » tout seul).
+Personne ne peut créer ou prendre une adresse `@cinnow.com` depuis le site (code 403) : c'est le
+responsable du cinéma qui crée ces comptes, avec une commande :
+
+```bash
+npm run db:personnel -- sami@cinnow.com Sami "mot de passe"   # crée le compte (ou change son mot de passe)
+```
 
 ### Recherche intelligente (IA)
 
@@ -205,7 +240,7 @@ dans `backend/schema.sql` :
 | `commandes`, `commande_articles` | Les commandes de la boutique |
 | `avis` | Les notes et commentaires des spectateurs |
 | `messages` | Les messages de la page Contact |
-| `utilisateurs` | Les comptes : e-mail (unique), empreinte bcrypt du mot de passe, profil. Les réservations, commandes et avis sont reliés au compte qui les a faits |
+| `utilisateurs` | Les comptes : e-mail (unique), empreinte bcrypt du mot de passe, profil. Les réservations, commandes et avis sont reliés au compte qui les a faits. Les comptes en `@cinnow.com` sont ceux du personnel ; une vente au guichet garde l'employé qui l'a faite (`vendeur_id`) et le tarif de chaque place |
 
 Deux protections importantes :
 
@@ -232,19 +267,23 @@ npm run test:api    # tests du serveur (outil de test intégré à Node.js)
 npm run test:tout   # les deux, une seule fois
 ```
 
-- **Site (70 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
-  panier, barre des étapes, QR code, barre de recherche (dont les suggestions de l'IA, avec un faux
+- **Site (86 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
+  panier (et son tiroir, qui s'ouvre sans changer de page), barre des étapes, QR code, barre de recherche (dont les suggestions de l'IA, avec un faux
   serveur), bouton de langue, menu du téléphone,
   barre de chargement, formulaire de contact, modification et suppression des avis, connexion
-  (le mot de passe n'est jamais gardé dans le navigateur) et jeton ajouté aux requêtes.
+  (le mot de passe n'est jamais gardé dans le navigateur) et jeton ajouté aux requêtes ; guichet
+  (films du jour, places libres, tarif de chaque place, pas de tarif −12 ans après 20 h, billets,
+  place prise entre-temps, accès réservé au personnel).
   Les fichiers de test sont à côté du code qu'ils testent (`*.spec.ts`).
-- **Serveur (30 tests)** : catalogue et actualités ; comptes (mot de passe enregistré seulement
+- **Serveur (36 tests)** : catalogue et actualités ; comptes (mot de passe enregistré seulement
   sous forme d'empreinte bcrypt, e-mail unique, mauvais mot de passe et jeton falsifié refusés) ;
   réservations (prix recalculé, **une place ne peut pas être vendue deux fois**, annulation
   seulement par son propriétaire, refusée moins de 2 h avant) ; avis (seulement pour un film vu
   avec son billet, modifiables seulement par leur auteur) ; messages de contact invalides refusés ;
   recherche intelligente avec le vrai modèle (description en français et en anglais, acteur,
-  phrase sans rapport → aucun film).
+  phrase sans rapport → aucun film) ; guichet (vente refusée sans compte du personnel, prix de
+  chaque tarif calculés par le serveur, tarif −12 ans refusé après 20 h, adresses `@cinnow.com`
+  impossibles à créer depuis le site).
   Les tests utilisent une copie temporaire des tables (un schéma `test_…`, effacé à la fin) :
   ils ne touchent pas aux vraies réservations.
 
@@ -298,8 +337,9 @@ Ce qui a été fait pour y arriver :
 cinnow/
 ├── backend/               Serveur Node.js + Express (l'API)
 │   ├── serveur.js         Point de départ : réglages et liste des routes
-│   ├── routes/            Une route par sujet (catalogue, achats, avis, comptes, contact, recherche)
-│   ├── auth.js            Jetons de connexion (JWT) : création et vérification
+│   ├── routes/            Une route par sujet (catalogue, achats, avis, comptes, contact, recherche, guichet)
+│   ├── auth.js            Jetons de connexion (JWT) et comptes du personnel (@cinnow.com)
+│   ├── personnel.js       Crée un compte du personnel (npm run db:personnel)
 │   ├── recherche.js       Recherche intelligente : le modèle d'IA et la comparaison des films
 │   ├── seances.js         Calcul du programme et des places occupées
 │   ├── db.js              Connexion à la base PostgreSQL
@@ -319,9 +359,10 @@ cinnow/
 │   └── app/
 │       ├── app.routes.ts  Liste des pages et de leurs adresses
 │       ├── app.config.ts  Réglages d'Angular (routeur…)
-│       ├── pages/         Une page = un dossier (12 pages : accueil, fiche-film, reservation, contact…)
+│       ├── pages/         Une page = un dossier (14 pages : accueil, fiche-film, reservation, contact, guichet…)
 │       ├── components/    Morceaux réutilisés sur plusieurs pages (header, footer, carte-film,
-│       │                  carte-actualite, etapes, qr-code, fond-films, barre-navigation)
+│       │                  carte-actualite, etapes, qr-code, fond-films, barre-navigation,
+│       │                  plan-salle, entete-guichet, tiroir-panier)
 │       ├── directives/    Comportements ajoutés aux balises (apparition au défilement)
 │       ├── services/      Appels à l'API (api, catalogue) et état partagé (compte, panier, avis…)
 │       ├── models/        Forme des données (Film, Seance, Avis, Reservation…)

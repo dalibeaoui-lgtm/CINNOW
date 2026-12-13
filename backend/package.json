@@ -10,6 +10,7 @@
     "dev": "node --env-file-if-exists=.env --watch serveur.js",
     "db:installer": "node --env-file-if-exists=.env installer.js",
     "db:reinitialiser": "node --env-file-if-exists=.env installer.js --reinitialiser",
+    "db:personnel": "node --env-file-if-exists=.env personnel.js",
     "test": "node --env-file-if-exists=.env --test"
   },
   "engines": {

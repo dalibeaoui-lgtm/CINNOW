@@ -1,8 +1,8 @@
-import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { QrCode } from '../../components/qr-code/qr-code';
 import { Avis } from '../../models/avis';
 import { LigneProduit } from '../../models/produit';
@@ -43,6 +43,14 @@ export class MonCompte {
   private readonly api = inject(Api);
 
   protected readonly utilisateur = this.compte.utilisateur;
+
+  constructor() {
+    // Compte du personnel (e-mail en @cinnow.com) : son espace, c'est le guichet
+    const router = inject(Router);
+    effect(() => {
+      if (this.utilisateur()?.personnel) router.navigate(['/guichet'], { replaceUrl: true });
+    });
+  }
 
   // ---------- Connexion / inscription ----------
   protected readonly mode = signal<'connexion' | 'inscription'>('connexion');
@@ -96,13 +104,17 @@ export class MonCompte {
     }
   }
 
-  // 401 : mauvais mot de passe ; 409 : e-mail déjà utilisé par un autre compte
+  // 401 : mauvais mot de passe ; 409 : e-mail déjà utilisé par un autre compte ;
+  // 403 : adresse @cinnow.com, réservée au personnel du cinéma
   private messageCompte(erreur: unknown): string {
     if (erreur instanceof HttpErrorResponse && erreur.status === 401) {
       return t('compte.err.identifiants');
     }
     if (erreur instanceof HttpErrorResponse && erreur.status === 409) {
       return t('compte.err.emailPris');
+    }
+    if (erreur instanceof HttpErrorResponse && erreur.status === 403) {
+      return t('compte.err.emailPersonnel');
     }
     return messageErreur(erreur);
   }

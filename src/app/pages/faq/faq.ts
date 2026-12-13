@@ -97,8 +97,8 @@ export class Faq {
     return {
       max: salle.maxPlaces,
       plein: formaterPrix(salle.prixPlace),
-      etudiant: formaterPrix(9),
-      enfant: formaterPrix(8),
+      etudiant: formaterPrix(salle.prixEtudiant),
+      enfant: formaterPrix(salle.prixEnfant),
       abonnement: formaterPrix(35),
     };
   });

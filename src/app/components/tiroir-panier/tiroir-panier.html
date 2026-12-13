@@ -1,0 +1,70 @@
+<!-- Panier de la boutique : panneau qui glisse depuis la droite, sur n'importe quelle page -->
+@if (lePanier.estOuvert()) {
+  <div class="voile" (click)="lePanier.fermer()" aria-hidden="true"></div>
+  <aside class="tiroir" role="dialog" aria-modal="true" aria-labelledby="titre-panier">
+    <div class="tiroir__entete">
+      <h2 id="titre-panier" class="tiroir__titre">{{ 'bout.votrePanier' | t }}</h2>
+      <button
+        #boutonFermer
+        class="tiroir__fermer"
+        type="button"
+        [attr.aria-label]="'bout.fermer' | t"
+        (click)="lePanier.fermer()"
+      >
+        ✕
+      </button>
+    </div>
+
+    @if (lePanier.nombre()) {
+      <ul class="lignes">
+        @for (ligne of lePanier.lignes(); track ligne.produit.id) {
+          <li class="ligne">
+            <div>
+              <p class="ligne__nom">{{ nomProduit(ligne.produit) }}</p>
+              <p class="ligne__prix">
+                {{ 'bout.unite' | t: { prix: formaterPrix(ligne.produit.prix) } }}
+              </p>
+            </div>
+            <div class="quantite">
+              <button
+                type="button"
+                [attr.aria-label]="'commun.retirer' | t: { nom: nomProduit(ligne.produit) }"
+                (click)="lePanier.changerQuantite(ligne.produit, -1)"
+              >
+                −
+              </button>
+              <span>{{ ligne.quantite }}</span>
+              <button
+                type="button"
+                [attr.aria-label]="'commun.ajouterNom' | t: { nom: nomProduit(ligne.produit) }"
+                [disabled]="ligne.quantite >= 10"
+                (click)="lePanier.changerQuantite(ligne.produit, 1)"
+              >
+                +
+              </button>
+            </div>
+            <span class="ligne__total">{{
+              formaterPrix(ligne.produit.prix * ligne.quantite)
+            }}</span>
+          </li>
+        }
+      </ul>
+
+      <div class="tiroir__bas">
+        <div class="tiroir__total">
+          <span>{{ 'commun.total' | t }}</span>
+          <span>{{ formaterPrix(lePanier.total()) }}</span>
+        </div>
+        <p class="tiroir__note">{{ 'bout.note' | t }}</p>
+        <button class="bouton bouton--plein tiroir__bouton" type="button" (click)="commander()">
+          {{ 'bout.commander' | t }}
+        </button>
+        <button class="lien" type="button" (click)="lePanier.vider()">
+          {{ 'bout.vider' | t }}
+        </button>
+      </div>
+    } @else {
+      <p class="tiroir__vide">{{ 'bout.vide' | t }}</p>
+    }
+  </aside>
+}

@@ -254,12 +254,29 @@ describe('Réservations', () => {
     );
   });
 
-  it('refuse un poster dans les snacks d’une réservation', async () => {
+  it('accepte le panier de la boutique (poster compris) avec les places, en un seul total', async () => {
     const seance = await seanceLibre();
     const reponse = await post('/reservations', {
       seanceId: seance.id,
       places: ['B1'],
-      snacks: [{ produitId: 7, quantite: 1 }],
+      snacks: [
+        { produitId: 1, quantite: 2 },
+        { produitId: 7, quantite: 1 },
+      ],
+    });
+    assert.equal(reponse.status, 201);
+    const { snacks, total } = await reponse.json();
+    const [popcorn, poster] = snacks.map((l) => l.produit);
+    assert.equal(poster.categorie, 'poster');
+    assert.equal(total, 12 + 2 * popcorn.prix + poster.prix);
+  });
+
+  it('refuse un produit inconnu dans une réservation', async () => {
+    const seance = await seanceLibre();
+    const reponse = await post('/reservations', {
+      seanceId: seance.id,
+      places: ['B2'],
+      snacks: [{ produitId: 99999, quantite: 1 }],
     });
     assert.equal(reponse.status, 400);
   });
@@ -386,6 +403,129 @@ describe('Avis et contact', () => {
       body: '{oups',
     });
     assert.equal(reponse.status, 400);
+  });
+});
+
+describe('Guichet (personnel du cinéma)', () => {
+  // Le compte du personnel de démonstration, créé par installer.js
+  const jetonGuichet = async () => {
+    const reponse = await post('/comptes/connexion', {
+      email: 'guichet@cinnow.com',
+      motDePasse: 'guichet',
+    });
+    assert.equal(reponse.status, 200);
+    const { jeton, utilisateur } = await reponse.json();
+    assert.equal(utilisateur.personnel, true);
+    return jeton;
+  };
+  // Une séance future (demain ou après) avant ou après 20 h
+  const seanceFuture = async (avant20h) => {
+    const seances = await (await fetch(`${API}/seances`)).json();
+    const demain = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    return seances.find(
+      (s) => s.date >= demain && s.heure < '20:00' === avant20h && !s.placesOccupees.length,
+    );
+  };
+  const vendre = (jeton, corps) => post('/guichet/ventes', corps, jeton);
+
+  it('un spectateur n’est pas du personnel', async () => {
+    const { jeton } = await nouveauCompte();
+    const moi = await (await envoyer('GET', '/comptes/moi', undefined, jeton)).json();
+    assert.equal(moi.utilisateur.personnel, false);
+  });
+
+  it('personne ne peut créer ou prendre une adresse @cinnow.com depuis le site (403)', async () => {
+    const inscription = await post('/comptes/inscription', {
+      prenom: 'Faux',
+      email: 'faux@cinnow.com',
+      motDePasse: 'secret123',
+    });
+    assert.equal(inscription.status, 403);
+
+    const { jeton } = await nouveauCompte();
+    const profil = await envoyer(
+      'PUT',
+      '/comptes/moi',
+      {
+        prenom: 'Sarra',
+        nom: 'Mejri',
+        email: 'Sarra@CINNOW.com',
+        telephone: '',
+        versionPreferee: 'VF',
+        newsletter: false,
+      },
+      jeton,
+    );
+    assert.equal(profil.status, 403);
+  });
+
+  it('refuse la vente sans compte (401) ou avec un compte de spectateur (403)', async () => {
+    const seance = await seanceFuture(true);
+    const corps = { seanceId: seance.id, places: [{ place: 'A1', tarif: 'plein' }] };
+    assert.equal((await vendre(undefined, corps)).status, 401);
+    const { jeton } = await nouveauCompte();
+    assert.equal((await vendre(jeton, corps)).status, 403);
+  });
+
+  it('vend des places à des tarifs différents et calcule le total lui-même', async () => {
+    const jeton = await jetonGuichet();
+    const seance = await seanceFuture(true);
+    const reponse = await vendre(jeton, {
+      seanceId: seance.id,
+      places: [
+        { place: 'C5', tarif: 'plein', prix: 0 }, // le prix envoyé par le site est ignoré
+        { place: 'C6', tarif: 'etudiant' },
+        { place: 'C7', tarif: 'enfant' },
+      ],
+    });
+    assert.equal(reponse.status, 201);
+    const vente = await reponse.json();
+    assert.equal(vente.total, 12 + 9 + 8);
+    assert.deepEqual(
+      vente.places.map((p) => [p.place, p.prix]),
+      [
+        ['C5', 12],
+        ['C6', 9],
+        ['C7', 8],
+      ],
+    );
+
+    // Les places sont prises pour tout le monde, avec leur tarif et le vendeur enregistrés
+    const aJour = await (await fetch(`${API}/seances/${seance.id}`)).json();
+    assert.ok(['C5', 'C6', 'C7'].every((p) => aJour.placesOccupees.includes(p)));
+    const lignes = await requete(
+      `select p.tarif, u.email from places_reservees p
+       join reservations r on r.id = p.reservation_id join utilisateurs u on u.id = r.vendeur_id
+       where r.id = $1 order by p.place`,
+      [vente.id],
+    );
+    assert.deepEqual(
+      lignes.map((l) => l.tarif),
+      ['plein', 'etudiant', 'enfant'],
+    );
+    assert.ok(lignes.every((l) => l.email === 'guichet@cinnow.com'));
+
+    // Une place déjà vendue ne peut pas l'être une deuxième fois
+    const encore = await vendre(jeton, {
+      seanceId: seance.id,
+      places: [{ place: 'C6', tarif: 'plein' }],
+    });
+    assert.equal(encore.status, 409);
+  });
+
+  it('refuse le tarif moins de 12 ans après 20 h, et un tarif inconnu', async () => {
+    const jeton = await jetonGuichet();
+    const soir = await seanceFuture(false);
+    const enfant = await vendre(jeton, {
+      seanceId: soir.id,
+      places: [{ place: 'D1', tarif: 'enfant' }],
+    });
+    assert.equal(enfant.status, 400);
+    const inconnu = await vendre(jeton, {
+      seanceId: soir.id,
+      places: [{ place: 'D1', tarif: 'gratuit' }],
+    });
+    assert.equal(inconnu.status, 400);
   });
 });
 

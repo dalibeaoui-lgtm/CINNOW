@@ -196,6 +196,9 @@
             <span>{{ formaterPrix(ligne.produit.prix * ligne.quantite) }}</span>
           </div>
         }
+        @if (articlesDuPanier()) {
+          <p class="recap__panier">{{ 'commun.panierInclus' | tn: articlesDuPanier() }}</p>
+        }
 
         <div class="recap__total">
           <span>{{ 'commun.total' | t }}</span>

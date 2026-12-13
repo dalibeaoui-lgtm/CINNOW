@@ -50,6 +50,7 @@ try {
   console.log('Programme des séances prêt.');
   if (!SCHEMA) await reprendreStockage(); // pas pour la base de test
   await creerCompteDeDemo();
+  await creerCompteGuichet();
   console.log('Base de données prête.');
 } catch (erreur) {
   console.error('Échec :', erreur.message);
@@ -108,12 +109,22 @@ async function copierDonnees() {
 
     const s = lireJson('donnees/salle.json');
     await client.query(
-      `insert into salle (id, rangees, places_par_rangee, allees_apres, prix_place, max_places)
-       values (1, $1, $2, $3, $4, $5)
+      `insert into salle (id, rangees, places_par_rangee, allees_apres, prix_place, prix_etudiant,
+                         prix_enfant, max_places)
+       values (1, $1, $2, $3, $4, $5, $6, $7)
        on conflict (id) do update set rangees = excluded.rangees,
          places_par_rangee = excluded.places_par_rangee, allees_apres = excluded.allees_apres,
-         prix_place = excluded.prix_place, max_places = excluded.max_places`,
-      [s.rangees, s.placesParRangee, s.alleesApres, s.prixPlace, s.maxPlaces],
+         prix_place = excluded.prix_place, prix_etudiant = excluded.prix_etudiant,
+         prix_enfant = excluded.prix_enfant, max_places = excluded.max_places`,
+      [
+        s.rangees,
+        s.placesParRangee,
+        s.alleesApres,
+        s.prixPlace,
+        s.prixEtudiant,
+        s.prixEnfant,
+        s.maxPlaces,
+      ],
     );
 
     for (const a of lireJson('donnees/actualites.json')) {
@@ -319,6 +330,19 @@ async function creerCompteDeDemo() {
     }
   });
   console.log('Compte de démonstration créé : admin / admin.');
+}
+
+// Compte du personnel de démonstration, pour essayer le guichet : « guichet@cinnow.com » / « guichet ».
+// (Les vrais comptes du personnel se créent avec npm run db:personnel, voir personnel.js.)
+async function creerCompteGuichet() {
+  const EMAIL = 'guichet@cinnow.com';
+  const [existant] = await requete('select id from utilisateurs where email = $1', [EMAIL]);
+  if (existant) return;
+  await requete(
+    `insert into utilisateurs (email, mot_de_passe, prenom, nom) values ($1, $2, 'Accueil', 'Cinnow')`,
+    [EMAIL, await bcrypt.hash('guichet', 10)],
+  );
+  console.log('Compte du personnel de démonstration créé : guichet@cinnow.com / guichet.');
 }
 
 // Les premières places libres d'une séance, au milieu de la salle (rangées E, F… puis A à D)

@@ -1,0 +1,379 @@
+// Guichet, page 2 : même mise en page sombre et même récapitulatif que la Réservation en ligne
+@use '../../styles/achat-sombre';
+
+.reservation {
+  padding-top: 48px; // pas de menu fixe au-dessus : seulement la barre du guichet
+}
+
+.introuvable {
+  padding-top: 48px;
+}
+
+// ---------- Tarif de chaque place ----------
+// Ligne 1 : la place et son prix ; ligne 2 : les 3 tarifs
+.tarif-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--trait);
+}
+
+.tarif-place .pastille {
+  justify-self: start;
+}
+
+.tarifs {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  gap: 6px;
+}
+
+// Petites pastilles, comme les filtres du site, en version fond sombre
+.tarif {
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--blanc);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--blanc);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--or);
+    background: var(--or);
+    color: var(--noir);
+    font-weight: 600;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}
+
+.tarif-place__prix {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.recap__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gris);
+}
+
+.recap__erreur {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--or);
+  background: rgba(246, 181, 1, 0.1);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+// ---------- Vente enregistrée : page claire, comme la confirmation (et pour l'impression) ----------
+:host(.clair) {
+  --gris: #6b6b63;
+  --trait: #e4e4e4;
+
+  background: var(--blanc);
+  color: var(--noir);
+}
+
+.vendu {
+  padding-top: 24px;
+}
+
+.succes {
+  display: grid;
+  justify-items: center;
+  margin: 24px auto 40px;
+  text-align: center;
+}
+
+.succes__rond {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--noir);
+  animation: apparaitre 0.6s var(--courbe) both;
+
+  svg {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: var(--blanc);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: dessiner 0.5s 0.35s var(--courbe) forwards;
+  }
+}
+
+@keyframes apparaitre {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes dessiner {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.succes__titre {
+  margin: 20px 0 16px;
+  font-size: clamp(40px, 5.5vw, 80px);
+}
+
+// Le montant à encaisser, bien visible pour l'employé
+.succes__total {
+  margin: 0;
+  padding: 12px 20px;
+  background: var(--creme);
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 600;
+}
+
+.succes__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+// ---------- Billets (un par place) : un vrai billet de cinéma ----------
+// Taille réelle en millimètres : 170 × 64 mm, à l'écran comme sur papier. Noir et blanc (les
+// imprimantes à billets n'impriment pas la couleur), avec un talon détachable à droite (QR code),
+// séparé par des pointillés et deux encoches rondes, comme les e-billets de « Mon compte ».
+// Le titre tient sur une ligne : tous les billets ont exactement la même taille.
+.billets {
+  display: grid;
+  justify-content: center;
+  gap: 8mm;
+  overflow-x: auto; // petit écran : le billet garde sa taille, on le fait défiler
+  padding: 4px 0;
+}
+
+.billet {
+  --talon: 46mm; //  largeur du talon
+  --encoche: 3mm; // rayon des encoches
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--talon);
+  width: 170mm;
+  height: 64mm;
+  overflow: hidden; // coupe les encoches en demi-cercles
+  border: 0.3mm solid var(--noir);
+  border-radius: 2mm;
+  background: var(--blanc);
+  color: var(--noir);
+
+  // Les deux encoches, en haut et en bas de la ligne pointillée
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    right: calc(var(--talon) - var(--encoche));
+    z-index: 1;
+    width: calc(var(--encoche) * 2);
+    height: calc(var(--encoche) * 2);
+    border: 0.3mm solid var(--noir);
+    border-radius: 50%;
+    background: var(--blanc);
+  }
+
+  &::before {
+    top: calc(var(--encoche) * -1);
+  }
+
+  &::after {
+    bottom: calc(var(--encoche) * -1);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+// ----- Partie principale -----
+.billet__principal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 5mm 6mm 4mm;
+}
+
+.billet__haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+}
+
+.billet__marque {
+  font-family: 'Inter Tight', 'Inter', Arial, sans-serif;
+  font-size: 4.2mm;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.billet__entree {
+  font-size: 2.4mm;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #555;
+}
+
+.billet__titre {
+  margin: 3mm 0 1mm;
+  overflow: hidden;
+  font-family: 'Inter Tight', 'Inter', Arial, sans-serif;
+  font-size: 7mm;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.billet__date {
+  font-size: 3.3mm;
+}
+
+// SCREEN | SEAT | VERSION | PRICE : 4 cases séparées par des traits
+.billet__cases {
+  display: grid;
+  grid-template-columns: 0.8fr 0.9fr 1fr 1.3fr;
+  margin: 3.5mm 0 0;
+  border-top: 0.3mm solid var(--noir);
+  border-bottom: 0.3mm solid var(--noir);
+
+  div {
+    min-width: 0;
+    padding: 1.6mm 2.5mm;
+
+    &:first-child {
+      padding-left: 0;
+    }
+
+    + div {
+      border-left: 0.3mm solid var(--noir);
+    }
+  }
+
+  dt {
+    font-size: 2.2mm;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #555;
+  }
+
+  dd {
+    margin: 0.6mm 0 0;
+    font-size: 3.6mm;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  small {
+    display: block;
+    font-size: 2.3mm;
+    font-weight: 400;
+    color: #555;
+  }
+}
+
+.billet__place {
+  font-size: 5.2mm !important;
+  line-height: 1;
+}
+
+.billet__numero {
+  margin-top: auto !important; // toujours en bas du billet
+  font-size: 2.3mm;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #555;
+}
+
+// ----- Talon détachable -----
+.billet__talon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5mm;
+  padding: 4mm;
+  border-left: 0.4mm dashed var(--noir);
+  text-align: center;
+
+  app-qr-code {
+    width: 27mm;
+  }
+}
+
+.billet__talon-place {
+  margin-top: 1mm !important;
+  font-size: 4mm;
+  font-weight: 700;
+}
+
+.billet__talon-texte {
+  font-size: 2.3mm;
+  color: #555;
+}
+
+// ---------- Impression : seulement les billets, chacun sur sa propre page de la taille du billet ----------
+// (imprimante à billets du comptoir : un billet = un ticket découpé)
+@media print {
+  @page {
+    size: 170mm 64mm;
+    margin: 0;
+  }
+
+  .sans-impression {
+    display: none !important;
+  }
+
+  .vendu {
+    padding: 0;
+  }
+
+  // Une liste simple (pas une grille) : les sauts de page y marchent dans tous les navigateurs
+  .billets {
+    display: block;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .billet {
+    break-inside: avoid;
+  }
+
+  .billet:not(:last-child) {
+    break-after: page;
+  }
+}
