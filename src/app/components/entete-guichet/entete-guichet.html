@@ -1,0 +1,47 @@
+<header class="entete">
+  <a routerLink="/guichet" class="entete__logo" [attr.aria-label]="'guichet.espace' | t">
+    <svg viewBox="0 0 510 100" aria-hidden="true">
+      <path
+        d="M76.9 23.1A38 38 0 1 0 76.9 76.9"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="24"
+      />
+      <rect x="102" width="24" height="100" />
+      <rect x="138" width="24" height="100" />
+      <rect x="190" width="24" height="100" />
+      <rect x="242" width="24" height="100" />
+      <polygon points="138,0 162,0 214,100 190,100" />
+      <polygon points="190,0 214,0 266,100 242,100" />
+      <circle cx="328" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="24" />
+      <circle cx="328" cy="50" r="7" />
+      <polygon
+        points="390,0 414,0 429,62 440,20 460,20 471,62 486,0 510,0 484,100 460,100 450,58 440,100 416,100"
+      />
+    </svg>
+    <span class="entete__espace">{{ 'guichet.espace' | t }}</span>
+  </a>
+
+  <p class="entete__horloge">
+    <span class="majuscule">{{ date() }}</span>
+    <strong>{{ heure() }}</strong>
+  </p>
+
+  <div class="entete__droite">
+    <p class="entete__employe">{{ 'guichet.connecte' | t: { nom: employe() } }}</p>
+    <button
+      type="button"
+      class="entete__langue"
+      [attr.aria-label]="
+        'langue.changer' | t: { code: langue().toUpperCase(), langue: nomLangue() }
+      "
+      [title]="nomLangue()"
+      (click)="changerLangue()"
+    >
+      {{ langue().toUpperCase() }}
+    </button>
+    <button type="button" class="bouton bouton--clair entete__sortir" (click)="deconnecter()">
+      {{ 'guichet.deconnexion' | t }}
+    </button>
+  </div>
+</header>

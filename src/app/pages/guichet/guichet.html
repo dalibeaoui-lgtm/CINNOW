@@ -1,0 +1,80 @@
+<app-entete-guichet />
+
+<section class="page guichet">
+  <p class="etiquette">{{ 'guichet.etiquette' | t }}</p>
+  <h1 class="grand-titre">{{ 'guichet.titre' | t }}</h1>
+  <p class="intro">{{ 'guichet.intro' | t }}</p>
+
+  <div class="outils">
+    <div class="filtres" role="group" [attr.aria-label]="'guichet.jours' | t">
+      @for (jour of jours(); track jour) {
+        <button
+          type="button"
+          class="filtre"
+          [attr.aria-pressed]="jour === jourChoisi()"
+          (click)="jourChoisi.set(jour)"
+        >
+          {{ nomJour(jour) }}
+        </button>
+      }
+    </div>
+
+    <label class="filtre-titre">
+      <span class="visuellement-cache">{{ 'guichet.filtrer' | t }}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input
+        type="search"
+        autocomplete="off"
+        [placeholder]="'guichet.filtrerExemple' | t"
+        [value]="filtre()"
+        (input)="filtre.set($any($event.target).value)"
+      />
+    </label>
+  </div>
+
+  <ul class="films">
+    @for (ligne of filmsDuJour(); track ligne.film.id) {
+      @let f = ligne.film;
+      <li class="film">
+        <img class="film__affiche" [src]="f.affiche" alt="" width="600" height="900" />
+        <div class="film__corps">
+          <h2 class="film__titre">{{ f.titre }}</h2>
+          <p class="film__infos">{{ formaterDuree(f.duree) }} · {{ f.genre }}</p>
+
+          <ul class="horaires" [attr.aria-label]="'guichet.seances' | t: { titre: f.titre }">
+            @for (h of ligne.seances; track h.seance.id) {
+              <li>
+                @if (h.libres > 0) {
+                  <a class="horaire" [routerLink]="['/guichet', h.seance.id]">
+                    <strong
+                      >{{ h.seance.heure }}
+                      <small>{{ 'version.' + h.seance.version | t }}</small></strong
+                    >
+                    <span>{{ 'commun.salle' | t: { n: h.seance.salle } }}</span>
+                    <span class="horaire__libres">{{ 'guichet.libres' | tn: h.libres }}</span>
+                  </a>
+                } @else {
+                  <span class="horaire horaire--complet">
+                    <strong
+                      >{{ h.seance.heure }}
+                      <small>{{ 'version.' + h.seance.version | t }}</small></strong
+                    >
+                    <span>{{ 'commun.salle' | t: { n: h.seance.salle } }}</span>
+                    <span class="horaire__libres">{{ 'guichet.complet' | t }}</span>
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      </li>
+    } @empty {
+      <li class="vide">
+        {{ (filtre().trim() ? 'guichet.aucunFilm' : 'guichet.aucuneSeance') | t }}
+      </li>
+    }
+  </ul>
+</section>

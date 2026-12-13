@@ -11,6 +11,7 @@ import { Reservation } from '../models/reservation';
 import { Salle } from '../models/salle';
 import { Seance } from '../models/seance';
 import { Utilisateur } from '../models/utilisateur';
+import { Tarif, VenteGuichet } from '../models/vente-guichet';
 
 // Réponse du serveur à la connexion et à l'inscription
 export interface Connexion {
@@ -93,6 +94,14 @@ export class Api {
     avis: Pick<Avis, 'filmId' | 'billetId' | 'noteFilm' | 'noteService' | 'commentaire'>,
   ) {
     return firstValueFrom(this.http.post<Avis>(`${API}/avis`, avis));
+  }
+
+  // Guichet (personnel du cinéma) : vend des places au comptoir, avec le tarif de chaque place.
+  // Le serveur vérifie que le compte est du personnel et calcule lui-même les prix.
+  vendreAuGuichet(seanceId: number, places: { place: string; tarif: Tarif }[]) {
+    return firstValueFrom(
+      this.http.post<VenteGuichet>(`${API}/guichet/ventes`, { seanceId, places }),
+    );
   }
 
   // ---------- Comptes ----------

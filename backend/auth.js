@@ -7,6 +7,7 @@
 // connaître la clé secrète pour le signer.
 
 import jwt from 'jsonwebtoken';
+import { requete } from './db.js';
 
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET) {
@@ -57,5 +58,28 @@ export function exigerConnexion(req, res, next) {
 // est signalé (sinon le billet serait enregistré sans compte et n'apparaîtrait pas dans « Mes billets »)
 export function refuserJetonInvalide(req, res, next) {
   if (req.jetonInvalide) return res.status(401).json(SESSION_EXPIREE);
+  next();
+}
+
+// ---------- Personnel du cinéma ----------
+// Un compte du personnel est un compte dont l'e-mail finit par @cinnow.com. Ces comptes ne
+// peuvent pas être créés depuis le site (voir routes/comptes.js) : seulement avec
+// « npm run db:personnel » (backend/personnel.js), par le responsable du cinéma.
+export const DOMAINE_PERSONNEL = '@cinnow.com';
+export const estPersonnel = (email) =>
+  typeof email === 'string' && email.toLowerCase().endsWith(DOMAINE_PERSONNEL);
+
+// Pour les routes du guichet. On relit l'e-mail dans la base à chaque fois : le jeton dit seulement
+// QUI est connecté, et le site ne peut pas se déclarer « personnel » tout seul.
+export async function exigerPersonnel(req, res, next) {
+  if (req.jetonInvalide) return res.status(401).json(SESSION_EXPIREE);
+  if (!req.utilisateurId)
+    return res.status(401).json({ message: 'Connectez-vous avec votre compte du personnel.' });
+  const [compte] = await requete('select email from utilisateurs where id = $1', [
+    req.utilisateurId,
+  ]);
+  if (!estPersonnel(compte?.email)) {
+    return res.status(403).json({ message: 'Réservé au personnel du cinéma.' });
+  }
   next();
 }

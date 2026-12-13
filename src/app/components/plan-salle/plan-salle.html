@@ -1,0 +1,49 @@
+<div class="ecran" aria-hidden="true">
+  <span>{{ 'resa.ecran' | t }}</span>
+</div>
+
+<!-- Pendant que le serveur confirme les places libres. role="status" : annoncé par les lecteurs d'écran -->
+<p class="verification" role="status">
+  @if (verification()) {
+    <span class="spinner" aria-hidden="true"></span> {{ 'resa.verification' | t }}
+  }
+</p>
+
+<div class="plan-defilant">
+  <div class="plan" [class.plan--verification]="verification()">
+    @for (rangee of rangees; track rangee) {
+      <div class="rangee">
+        <span class="rangee__lettre" aria-hidden="true">{{ rangee }}</span>
+
+        @for (numero of numeros; track numero) {
+          @let place = rangee + numero;
+          @let occupee = occupees().has(place);
+          @let choisie = choisies().includes(place);
+          <button
+            type="button"
+            class="siege"
+            [class.siege--occupe]="occupee"
+            [class.siege--choisi]="choisie"
+            [class.siege--allee]="allees.includes(numero)"
+            [disabled]="occupee"
+            [attr.aria-pressed]="choisie"
+            [attr.aria-label]="
+              (occupee ? 'resa.siegeOccupe' : 'resa.siege') | t: { rangee: rangee, numero: numero }
+            "
+            [title]="place"
+            (click)="basculer.emit(place)"
+          ></button>
+        }
+
+        <span class="rangee__lettre" aria-hidden="true">{{ rangee }}</span>
+      </div>
+    }
+  </div>
+</div>
+
+<ul class="legende">
+  <li><span class="siege siege--exemple"></span> {{ 'resa.libre' | t }}</li>
+  <li><span class="siege siege--exemple siege--occupe"></span> {{ 'resa.occupee' | t }}</li>
+  <li><span class="siege siege--exemple siege--choisi"></span> {{ 'resa.votreChoix' | t }}</li>
+  <li class="legende__max">{{ 'resa.max' | t: { n: maxPlaces } }}</li>
+</ul>

@@ -32,7 +32,17 @@ export function locale(): string {
 
 // Texte traduit. Les {mots} entre accolades sont remplacés : t('menu.panier', { n: 2 }) → « Panier (2) »
 export function t(cle: CleTraduction, parametres: Record<string, string | number> = {}): string {
-  const texte = DICTIONNAIRES[langueActive()][cle] ?? fr[cle] ?? cle;
+  return traduire(langueActive(), cle, parametres);
+}
+
+// Texte dans une langue précise, quelle que soit la langue du site
+// (ex. les billets du guichet, toujours imprimés en anglais)
+export function traduire(
+  langue: CodeLangue,
+  cle: CleTraduction,
+  parametres: Record<string, string | number> = {},
+): string {
+  const texte = DICTIONNAIRES[langue][cle] ?? fr[cle] ?? cle;
   return texte.replace(/\{(\w+)\}/g, (_, nom: string) => String(parametres[nom] ?? `{${nom}}`));
 }
 

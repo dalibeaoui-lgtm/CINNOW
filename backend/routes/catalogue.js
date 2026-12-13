@@ -72,7 +72,8 @@ routeur.get('/actualites/:id', async (req, res) => {
   res.json(versArticle(article));
 });
 
-// GET /api/salle → rangées, places par rangée, allées, prix d'une place
+// GET /api/salle → rangées, places par rangée, allées, prix d'une place (plein tarif en ligne,
+// tarifs réduits au guichet)
 routeur.get('/salle', async (req, res) => {
   res.json(await lireSalle());
 });
@@ -80,7 +81,8 @@ routeur.get('/salle', async (req, res) => {
 export async function lireSalle() {
   const [salle] = await requete(
     `select rangees, places_par_rangee as "placesParRangee", allees_apres as "alleesApres",
-            prix_place as "prixPlace", max_places as "maxPlaces"
+            prix_place as "prixPlace", prix_etudiant as "prixEtudiant",
+            prix_enfant as "prixEnfant", max_places as "maxPlaces"
      from salle where id = 1`,
   );
   return salle;

@@ -6,4 +6,5 @@ export interface Utilisateur {
   telephone: string;
   versionPreferee: 'VF' | 'VO' | 'peu-importe';
   newsletter: boolean; // recevoir les sorties de la semaine par e-mail
+  personnel?: boolean; // compte du personnel du cinéma (e-mail en @cinnow.com) : ouvre le guichet
 }

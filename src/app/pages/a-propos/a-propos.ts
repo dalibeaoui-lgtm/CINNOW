@@ -59,7 +59,7 @@ export class APropos {
       },
     ];
 
-  // Tarifs : le plein tarif est celui du serveur (le même que pour la réservation en ligne)
+  // Tarifs : ceux du serveur (les mêmes que pour la réservation en ligne et le guichet)
   protected readonly tarifs = computed(() => [
     {
       nom: 'apropos.tarif.plein' as CleTraduction,
@@ -70,13 +70,13 @@ export class APropos {
     {
       nom: 'apropos.tarif.etudiant' as CleTraduction,
       detail: 'apropos.tarif.etudiant.detail' as CleTraduction,
-      prix: 9,
+      prix: this.catalogue.salle().prixEtudiant,
       mensuel: false,
     },
     {
       nom: 'apropos.tarif.enfant' as CleTraduction,
       detail: 'apropos.tarif.enfant.detail' as CleTraduction,
-      prix: 8,
+      prix: this.catalogue.salle().prixEnfant,
       mensuel: false,
     },
     {

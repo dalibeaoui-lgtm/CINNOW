@@ -1,0 +1,155 @@
+// Plan de la salle, sur le fond noir de la page (Réservation et guichet).
+// Les couleurs --gris et --trait viennent de la page (redéfinies pour le fond sombre).
+:host {
+  --siege: clamp(15px, 2.1vw, 30px); // taille d'un siège
+  --espace: clamp(3px, 0.5vw, 6px); // espace entre deux sièges
+
+  display: block;
+}
+
+@media (max-width: 960px) {
+  :host {
+    --siege: clamp(15px, 3.4vw, 30px);
+  }
+}
+
+// L'écran : une ligne courbe lumineuse qui éclaire la salle
+.ecran {
+  width: 80%;
+  height: 56px;
+  margin: 0 auto 28px;
+  border-top: 3px solid var(--creme);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(to bottom, rgba(252, 225, 136, 0.22), transparent);
+  box-shadow: 0 -8px 30px -6px rgba(252, 225, 136, 0.45); // halo au-dessus de l'écran
+  text-align: center;
+
+  span {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gris);
+  }
+}
+
+// Sur un petit téléphone, le plan défile sur le côté plutôt que d'écraser les sièges
+.plan-defilant {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.plan {
+  display: grid;
+  gap: var(--espace);
+  width: max-content;
+  margin: 0 auto;
+}
+
+.rangee {
+  display: flex;
+  align-items: center;
+  gap: var(--espace);
+}
+
+.rangee__lettre {
+  width: 18px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--gris);
+}
+
+.siege {
+  width: var(--siege);
+  height: var(--siege);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 6px 6px 3px 3px; // forme de fauteuil
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s var(--courbe);
+
+  &:hover:not(:disabled) {
+    border-color: var(--blanc);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--blanc);
+    outline-offset: 2px;
+  }
+}
+
+// Allée : plus d'espace après certaines places
+.siege--allee {
+  margin-right: calc(var(--siege) * 0.8);
+}
+
+.siege--occupe {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: not-allowed;
+}
+
+.siege--choisi {
+  border-color: var(--or);
+  background: var(--or);
+  box-shadow: 0 0 14px rgba(246, 181, 1, 0.55); // le siège choisi « s'allume »
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 28px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.siege--exemple {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  cursor: default;
+}
+
+.legende__max {
+  color: var(--gris);
+}
+
+// ---------- Vérification des places auprès du serveur ----------
+// Hauteur réservée même quand le message disparaît : le plan ne saute pas
+.verification {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--sable);
+}
+
+// Le plan est légèrement estompé tant que les places ne sont pas confirmées
+.plan {
+  transition: opacity 0.3s;
+}
+
+.plan--verification {
+  opacity: 0.45;
+}

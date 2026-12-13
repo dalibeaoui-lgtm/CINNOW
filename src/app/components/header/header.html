@@ -80,9 +80,9 @@
       />
     </form>
     @if (panier.nombre()) {
-      <a routerLink="/boutique" [queryParams]="{ panier: 'ouvert' }">{{
-        'menu.panier' | t: { n: panier.nombre() }
-      }}</a>
+      <button class="header__panier" type="button" aria-haspopup="dialog" (click)="panier.ouvrir()">
+        {{ 'menu.panier' | t: { n: panier.nombre() } }}
+      </button>
     }
     <a class="header__mon-compte" routerLink="/mon-compte" routerLinkActive="actif">{{
       'menu.monCompte' | t

@@ -35,6 +35,8 @@ export class Catalogue {
     placesParRangee: 0,
     alleesApres: [],
     prixPlace: 0,
+    prixEtudiant: 0,
+    prixEnfant: 0,
     maxPlaces: 0,
   });
 
@@ -71,6 +73,15 @@ export class Catalogue {
   // ou dans un billet : ils ont été enregistrés avec le nom de l'époque (souvent en français).
   nomProduit(produit: Produit): string {
     return this.produits().find((p) => p.id === produit.id)?.nom ?? produit.nom;
+  }
+
+  // Redemande toutes les séances au serveur (le guichet affiche les places libres à jour)
+  async actualiserSeances(): Promise<void> {
+    try {
+      this.seances.set(await this.api.seances());
+    } catch {
+      // serveur arrêté : on garde ce qu'on avait
+    }
   }
 
   // Redemande une séance au serveur, pour avoir les places prises par les autres spectateurs

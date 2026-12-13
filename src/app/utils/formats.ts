@@ -1,7 +1,7 @@
 // Petites fonctions de mise en forme utilisées sur plusieurs pages.
 // Elles suivent la langue choisie (fr ou en) : comme elles lisent le signal de la langue,
 // tout ce qui les utilise se met à jour tout seul quand on change de langue.
-import { locale, t } from '../i18n/langue';
+import { CodeLangue, infosLangue, langueActive, locale, t, traduire } from '../i18n/langue';
 
 const deuxChiffres = (nombre: number) => String(nombre).padStart(2, '0');
 
@@ -30,13 +30,21 @@ export function seanceEstPassee(seance: { date: string; heure: string }): boolea
 }
 
 // Une date (« 2026-11-13 » ou un objet Date) écrite dans la langue choisie
-export function formaterDate(date: string | Date, options: Intl.DateTimeFormatOptions): string {
-  return (typeof date === 'string' ? lireDate(date) : date).toLocaleDateString(locale(), options);
+// (ou dans une langue imposée : les billets du guichet sont toujours en anglais)
+export function formaterDate(
+  date: string | Date,
+  options: Intl.DateTimeFormatOptions,
+  langue: CodeLangue = langueActive(),
+): string {
+  return (typeof date === 'string' ? lireDate(date) : date).toLocaleDateString(
+    infosLangue(langue).locale,
+    options,
+  );
 }
 
 // « 2026-11-13 » → « vendredi 13 novembre » / « Friday 13 November »
-export function dateLongue(texte: string): string {
-  return formaterDate(texte, { weekday: 'long', day: 'numeric', month: 'long' });
+export function dateLongue(texte: string, langue: CodeLangue = langueActive()): string {
+  return formaterDate(texte, { weekday: 'long', day: 'numeric', month: 'long' }, langue);
 }
 
 // Numéro de billet ou de commande, court et lisible : 1794572173278 → « 173278 »
@@ -50,12 +58,12 @@ export function formaterNote(note: number): string {
 }
 
 // 9.5 → « 9,500 DT » / « 9.500 TND » (le dinar s'écrit avec 3 décimales)
-export function formaterPrix(prix: number): string {
-  const montant = prix.toLocaleString(locale(), {
+export function formaterPrix(prix: number, langue: CodeLangue = langueActive()): string {
+  const montant = prix.toLocaleString(infosLangue(langue).locale, {
     minimumFractionDigits: 3,
     maximumFractionDigits: 3,
   });
-  return `${montant} ${t('format.devise')}`;
+  return `${montant} ${traduire(langue, 'format.devise')}`;
 }
 
 // 4.4 → « ★★★★☆ »

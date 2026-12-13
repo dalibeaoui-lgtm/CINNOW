@@ -6,7 +6,7 @@
 
 import bcrypt from 'bcryptjs';
 import { Router } from 'express';
-import { creerJeton, exigerConnexion } from '../auth.js';
+import { DOMAINE_PERSONNEL, creerJeton, estPersonnel, exigerConnexion } from '../auth.js';
 import { requete } from '../db.js';
 
 const routeur = Router();
@@ -15,9 +15,11 @@ const DEJA_EXISTANT = '23505'; // code PostgreSQL : valeur unique déjà présen
 const COUT_BCRYPT = 10; // 2^10 tours de calcul : lent exprès, pour décourager qui essaierait des millions de mots de passe
 const VERSIONS = ['VF', 'VO', 'peu-importe'];
 
-// Une ligne de la table « utilisateurs » → l'objet Utilisateur du site (sans le mot de passe !)
+// Une ligne de la table « utilisateurs » → l'objet Utilisateur du site (sans le mot de passe !).
+// « personnel » : compte du personnel du cinéma (e-mail en @cinnow.com), qui ouvre le guichet.
 const COLONNES_UTILISATEUR = `prenom, nom, email, telephone,
-  version_preferee as "versionPreferee", newsletter`;
+  version_preferee as "versionPreferee", newsletter,
+  email like '%${DOMAINE_PERSONNEL}' as personnel`;
 
 const normaliserEmail = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : '');
 const estEmail = (email) => /^\S+@\S+\.\S+$/.test(email) && email.length <= 254;
@@ -32,6 +34,10 @@ function erreurIdentite({ prenom, nom, email }) {
 }
 
 const EMAIL_PRIS = { message: 'Un compte existe déjà avec cette adresse e-mail.' };
+// Personne ne peut se donner un compte du personnel depuis le site
+const EMAIL_RESERVE = {
+  message: `Les adresses ${DOMAINE_PERSONNEL} sont réservées au personnel du cinéma.`,
+};
 
 // POST /api/comptes/inscription  { prenom, nom, email, motDePasse } → { jeton, utilisateur }
 routeur.post('/inscription', async (req, res) => {
@@ -42,6 +48,7 @@ routeur.post('/inscription', async (req, res) => {
 
   const erreur = erreurIdentite({ prenom, nom, email });
   if (erreur) return res.status(400).json({ message: erreur });
+  if (estPersonnel(email)) return res.status(403).json(EMAIL_RESERVE);
   // bcrypt ne prend en compte que les 72 premiers octets : on refuse au-delà
   if (
     typeof motDePasse !== 'string' ||
@@ -145,6 +152,13 @@ routeur.put('/moi', exigerConnexion, async (req, res) => {
     return res.status(400).json({ message: 'Numéro de téléphone trop long.' });
   if (!VERSIONS.includes(versionPreferee) || typeof newsletter !== 'boolean') {
     return res.status(400).json({ message: 'Préférences invalides.' });
+  }
+  // Un spectateur ne peut pas prendre une adresse du personnel (un membre du personnel garde la sienne)
+  if (estPersonnel(email)) {
+    const [actuel] = await requete('select email from utilisateurs where id = $1', [
+      req.utilisateurId,
+    ]);
+    if (actuel?.email !== email) return res.status(403).json(EMAIL_RESERVE);
   }
 
   try {

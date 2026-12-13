@@ -1,5 +1,8 @@
 <app-barre-navigation />
-<app-header />
+<!-- Guichet (personnel du cinéma) : pas de menu public ni de pied de page, il a sa propre barre -->
+@if (!guichet()) {
+  <app-header />
+}
 
 @if (catalogue.etat() === 'erreur') {
   <p class="alerte-serveur" role="alert">
@@ -11,4 +14,7 @@
   <router-outlet />
 </main>
 
-<app-footer />
+@if (!guichet()) {
+  <app-footer />
+  <app-tiroir-panier />
+}

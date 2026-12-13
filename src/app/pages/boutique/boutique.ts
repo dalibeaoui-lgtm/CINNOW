@@ -5,10 +5,9 @@ import {
   effect,
   inject,
   input,
-  linkedSignal,
   signal,
+  untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { CleTraduction, t } from '../../i18n/langue';
 import { Traduction } from '../../i18n/traduire.pipe';
 import { Produit } from '../../models/produit';
@@ -23,13 +22,11 @@ type Filtre = 'tout' | Produit['categorie'];
   imports: [Traduction],
   templateUrl: './boutique.html',
   styleUrl: './boutique.scss',
-  host: { '(document:keydown.escape)': 'panierOuvert.set(false)' },
 })
 export class Boutique {
-  // ?panier=ouvert dans l'adresse ouvre directement le panier (lien « Panier » du menu)
+  // ?panier=ouvert dans l'adresse ouvre directement le panier (lien « Modifier mon panier » du paiement)
   readonly panier = input<string>();
 
-  private readonly router = inject(Router);
   protected readonly lePanier = inject(Panier);
 
   // ---------- Filtres ----------
@@ -77,19 +74,15 @@ export class Boutique {
   }
 
   // ---------- Panier ----------
-  protected readonly panierOuvert = linkedSignal(() => this.panier() === 'ouvert');
-
   // Petit message « Popcorn moyen ajouté au panier » qui disparaît tout seul
   protected readonly notification = signal('');
   private minuteur?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    // Panier ouvert : on bloque le défilement de la page derrière
-    effect(() => document.body.classList.toggle('sans-defilement', this.panierOuvert()));
-    inject(DestroyRef).onDestroy(() => {
-      document.body.classList.remove('sans-defilement');
-      clearTimeout(this.minuteur);
+    effect(() => {
+      if (this.panier() === 'ouvert') untracked(() => this.lePanier.ouvrir());
     });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.minuteur));
   }
 
   protected ajouter(produit: Produit): void {
@@ -99,20 +92,10 @@ export class Boutique {
     this.minuteur = setTimeout(() => this.notification.set(''), 2500);
   }
 
-  protected commander(): void {
-    this.panierOuvert.set(false);
-    this.router.navigate(['/paiement'], { queryParams: { commande: 'boutique' } });
-  }
-
   // Vignette de couleur pour les produits sans photo
   protected vignette(produit: Produit): string {
     return `vignette--${produit.categorie}`;
   }
 
   protected readonly formaterPrix = formaterPrix;
-
-  // Nom d'un produit du panier dans la langue choisie (le panier garde le nom de l'époque)
-  protected nomProduit(produit: Produit): string {
-    return this.catalogue.nomProduit(produit);
-  }
 }
