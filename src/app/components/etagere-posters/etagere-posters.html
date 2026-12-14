@@ -1,0 +1,62 @@
+<!-- Les posters rangés comme des livres, posés directement sur la page (sans meuble) -->
+@for (etagere of etageres(); track $index; let rangee = $index) {
+  <ul class="etagere" (mouseleave)="fermer(rangee)" (focusout)="focusSort(rangee, $event)">
+    @for (produit of etagere; track produit.id) {
+      @let ouvert = idOuvert(rangee) === produit.id;
+      @let quantite = lePanier.quantite(produit.id);
+      <li
+        class="livre"
+        [class.livre--ouvert]="ouvert"
+        (mouseenter)="ouvrir(rangee, produit)"
+        (focusin)="ouvrir(rangee, produit)"
+      >
+        <button
+          type="button"
+          class="livre__dos"
+          [attr.aria-label]="produit.nom"
+          [attr.aria-expanded]="ouvert"
+          (click)="ouvrir(rangee, produit)"
+        >
+          <img [src]="produit.image" alt="" width="600" height="900" loading="lazy" />
+          <span class="livre__titre" aria-hidden="true">{{ titreDos(produit) }}</span>
+        </button>
+
+        <!-- Nom, prix et « Ajouter » : seulement sur le poster ouvert -->
+        <div class="livre__infos" [attr.inert]="ouvert ? null : ''">
+          <p class="livre__nom">{{ titreDos(produit) }}</p>
+          <div class="livre__bas">
+            <span class="livre__prix">{{ formaterPrix(produit.prix) }}</span>
+            @if (quantite) {
+              <div class="quantite">
+                <button
+                  type="button"
+                  [attr.aria-label]="'commun.retirer' | t: { nom: produit.nom }"
+                  (click)="lePanier.changerQuantite(produit, -1)"
+                >
+                  −
+                </button>
+                <span>{{ quantite }}</span>
+                <button
+                  type="button"
+                  [attr.aria-label]="'commun.ajouterNom' | t: { nom: produit.nom }"
+                  [disabled]="quantite >= 10"
+                  (click)="lePanier.changerQuantite(produit, 1)"
+                >
+                  +
+                </button>
+              </div>
+            } @else {
+              <button
+                class="bouton bouton--or livre__ajouter"
+                type="button"
+                (click)="ajouter.emit(produit)"
+              >
+                {{ 'bout.ajouter' | t }}
+              </button>
+            }
+          </div>
+        </div>
+      </li>
+    }
+  </ul>
+}

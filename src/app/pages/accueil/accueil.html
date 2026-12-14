@@ -23,8 +23,9 @@
     <h2 id="titre-affiche" class="grand-titre" appApparition>{{ 'accueil.aLAffiche' | t }}</h2>
   </div>
   <div class="grille">
-    @for (film of aLAffiche(); track film.id; let i = $index) {
-      <app-carte-film [film]="film" appApparition [style.--delai]="i * 0.08 + 's'" />
+    <!-- Petit décalage selon la colonne (voir accueil.scss), pas selon le rang dans la liste -->
+    @for (film of aLAffiche(); track film.id) {
+      <app-carte-film [film]="film" appApparition />
     }
   </div>
 </section>
@@ -39,7 +40,7 @@
   </div>
   <div class="rangee">
     @for (film of prochainement(); track film.id; let i = $index) {
-      <app-carte-film [film]="film" appApparition [style.--delai]="i * 0.08 + 's'" />
+      <app-carte-film [film]="film" appApparition [style.--delai]="(i < 3 ? i : 3) * 0.08 + 's'" />
     }
   </div>
 </section>

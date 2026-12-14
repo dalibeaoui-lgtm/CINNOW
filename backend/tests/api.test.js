@@ -112,6 +112,15 @@ describe('Catalogue', () => {
     assert.equal((await fetch(`${API}/actualites/999`)).status, 404);
   });
 
+  it('un film « prochainement » passe tout seul à l’affiche le jour de sa sortie', async () => {
+    const statut = async (id) => (await (await fetch(`${API}/films/${id}`)).json()).statut;
+    // Midsommar (14) : sorti hier ; The Witch (15) : sort dans un mois
+    await requete(`update films set date_sortie = current_date - 1 where id = 14`);
+    await requete(`update films set date_sortie = current_date + 30 where id = 15`);
+    assert.equal(await statut(14), 'a-l-affiche');
+    assert.equal(await statut(15), 'prochainement');
+  });
+
   it('GET /films/999 répond 404', async () => {
     assert.equal((await fetch(`${API}/films/999`)).status, 404);
   });

@@ -275,7 +275,7 @@ npm run test:tout   # les deux, une seule fois
   (films du jour, places libres, tarif de chaque place, pas de tarif −12 ans après 20 h, billets,
   place prise entre-temps, accès réservé au personnel).
   Les fichiers de test sont à côté du code qu'ils testent (`*.spec.ts`).
-- **Serveur (36 tests)** : catalogue et actualités ; comptes (mot de passe enregistré seulement
+- **Serveur (37 tests)** : catalogue et actualités ; comptes (mot de passe enregistré seulement
   sous forme d'empreinte bcrypt, e-mail unique, mauvais mot de passe et jeton falsifié refusés) ;
   réservations (prix recalculé, **une place ne peut pas être vendue deux fois**, annulation
   seulement par son propriétaire, refusée moins de 2 h avant) ; avis (seulement pour un film vu

@@ -180,5 +180,425 @@
         "description": "40 × 60 cm, matte paper."
       }
     }
+  },
+  {
+    "id": 16,
+    "nom": "Poster The Odyssey",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/the-odyssey.webp",
+    "traductions": {
+      "en": {
+        "nom": "The Odyssey poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 17,
+    "nom": "Poster Spider-Man: Brand New Day",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/spider-man-brand-new-day.webp",
+    "traductions": {
+      "en": {
+        "nom": "Spider-Man: Brand New Day poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 18,
+    "nom": "Poster Project Hail Mary",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/project-hail-mary.webp",
+    "traductions": {
+      "en": {
+        "nom": "Project Hail Mary poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 19,
+    "nom": "Poster Avatar : De feu et de cendres",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/avatar-de-feu-et-de-cendres.webp",
+    "traductions": {
+      "en": {
+        "nom": "Avatar: Fire and Ash poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 20,
+    "nom": "Poster Whiplash",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/whiplash.webp",
+    "traductions": {
+      "en": {
+        "nom": "Whiplash poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 21,
+    "nom": "Poster La La Land",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/la-la-land.webp",
+    "traductions": {
+      "en": {
+        "nom": "La La Land poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 22,
+    "nom": "Poster Hereditary",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/hereditary.webp",
+    "traductions": {
+      "en": {
+        "nom": "Hereditary poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 23,
+    "nom": "Poster Superman",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/superman.webp",
+    "traductions": {
+      "en": {
+        "nom": "Superman poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 24,
+    "nom": "Poster Vaiana : la légende du bout du monde",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/moana.webp",
+    "traductions": {
+      "en": {
+        "nom": "Moana poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 25,
+    "nom": "Poster Minecraft, le film",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/minecraft.webp",
+    "traductions": {
+      "en": {
+        "nom": "A Minecraft Movie poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 26,
+    "nom": "Poster Avengers : Doomsday",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/avengers-doomsday.webp",
+    "traductions": {
+      "en": {
+        "nom": "Avengers: Doomsday poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 27,
+    "nom": "Poster Dune : Troisième partie",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/dune-part-three.webp",
+    "traductions": {
+      "en": {
+        "nom": "Dune: Part Three poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 28,
+    "nom": "Poster La Planète des singes : Le Nouveau Royaume",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/kingdom-of-the-planet-of-the-apes.webp",
+    "traductions": {
+      "en": {
+        "nom": "Kingdom of the Planet of the Apes poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 29,
+    "nom": "Poster Thunderbolts*",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/thunderbolts.webp",
+    "traductions": {
+      "en": {
+        "nom": "Thunderbolts* poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 30,
+    "nom": "Poster Malfaisante",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/other-mommy.webp",
+    "traductions": {
+      "en": {
+        "nom": "Other Mommy poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 31,
+    "nom": "Poster The Uprising",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/the-uprising.webp",
+    "traductions": {
+      "en": {
+        "nom": "The Uprising poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 32,
+    "nom": "Poster Artificial",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/artificial.webp",
+    "traductions": {
+      "en": {
+        "nom": "Artificial poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 33,
+    "nom": "Poster Furiosa : une saga Mad Max",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/furiosa.webp",
+    "traductions": {
+      "en": {
+        "nom": "Furiosa: A Mad Max Saga poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 34,
+    "nom": "Poster Heart of the Beast",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/heart-of-the-beast.webp",
+    "traductions": {
+      "en": {
+        "nom": "Heart of the Beast poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 35,
+    "nom": "Poster Le Robot sauvage",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/the-wild-robot.webp",
+    "traductions": {
+      "en": {
+        "nom": "The Wild Robot poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 36,
+    "nom": "Poster Jumanji : Bienvenue dans notre monde",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/jumanji-open-world.webp",
+    "traductions": {
+      "en": {
+        "nom": "Jumanji: Open World poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 37,
+    "nom": "Poster Évanouis",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/weapons.webp",
+    "traductions": {
+      "en": {
+        "nom": "Weapons poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 38,
+    "nom": "Poster Resident Evil",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/resident-evil.webp",
+    "traductions": {
+      "en": {
+        "nom": "Resident Evil poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 39,
+    "nom": "Poster Monkey Man",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/monkey-man.webp",
+    "traductions": {
+      "en": {
+        "nom": "Monkey Man poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 40,
+    "nom": "Poster Hope",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/hope.webp",
+    "traductions": {
+      "en": {
+        "nom": "Hope poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 41,
+    "nom": "Poster Conjuring : L’heure du jugement",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/the-conjuring-last-rites.webp",
+    "traductions": {
+      "en": {
+        "nom": "The Conjuring: Last Rites poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 42,
+    "nom": "Poster Sinners",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/sinners.webp",
+    "traductions": {
+      "en": {
+        "nom": "Sinners poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 43,
+    "nom": "Poster Une bataille après l’autre",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/one-battle-after-another.webp",
+    "traductions": {
+      "en": {
+        "nom": "One Battle After Another poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 44,
+    "nom": "Poster Supergirl",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/supergirl.webp",
+    "traductions": {
+      "en": {
+        "nom": "Supergirl poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
+  },
+  {
+    "id": 45,
+    "nom": "Poster Dragons",
+    "description": "40 × 60 cm, papier mat.",
+    "prix": 25,
+    "categorie": "poster",
+    "image": "images/affiches/how-to-train-your-dragon.webp",
+    "traductions": {
+      "en": {
+        "nom": "How to Train Your Dragon poster",
+        "description": "40 × 60 cm, matte paper."
+      }
+    }
   }
 ]

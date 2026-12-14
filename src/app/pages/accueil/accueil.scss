@@ -82,6 +82,20 @@
   gap: 48px 32px;
 }
 
+// Les cartes d'une même ligne arrivent l'une après l'autre (0 → 0,24 s), selon leur colonne.
+// Avant, le délai grandissait avec la position dans la liste : la 25e carte attendait 2 s.
+.grille > :nth-child(4n + 2) {
+  --delai: 0.08s;
+}
+
+.grille > :nth-child(4n + 3) {
+  --delai: 0.16s;
+}
+
+.grille > :nth-child(4n + 4) {
+  --delai: 0.24s;
+}
+
 // 3. Rangée qui défile horizontalement
 .rangee {
   display: grid;
@@ -202,6 +216,15 @@
   .grille {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  // 2 colonnes : la carte de droite suit celle de gauche
+  .grille > :nth-child(odd) {
+    --delai: 0s;
+  }
+
+  .grille > :nth-child(even) {
+    --delai: 0.08s;
+  }
 }
 
 // ---------- Téléphone ----------
@@ -209,6 +232,11 @@
   .grille,
   .boutique {
     grid-template-columns: 1fr;
+  }
+
+  // 1 colonne : aucune attente
+  .grille > * {
+    --delai: 0s;
   }
 
   .slide__action {

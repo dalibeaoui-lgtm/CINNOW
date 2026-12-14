@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { SCHEMA, pool, requete, transaction } from './db.js';
 import { enregistrerReservation, lireArticles, totalArticles } from './routes/achats.js';
 import { lireSalle } from './routes/catalogue.js';
-import { preparerProgramme, seanceDepuisNumero } from './seances.js';
+import { EN_SALLE, preparerProgramme, seanceDepuisNumero } from './seances.js';
 
 const dossier = dirname(fileURLToPath(import.meta.url));
 const lireJson = (chemin) => JSON.parse(readFileSync(join(dossier, chemin), 'utf8'));
@@ -279,9 +279,7 @@ async function creerCompteDeDemo() {
   const [existant] = await requete('select id from utilisateurs where email = $1', [EMAIL]);
   if (existant) return;
 
-  const films = await requete(
-    `select id from films where statut = 'a-l-affiche' order by id limit 3`,
-  );
+  const films = await requete(`select id from films where ${EN_SALLE} order by id limit 3`);
   const salle = await lireSalle();
   const empreinte = await bcrypt.hash('admin', 10);
   const billets = [

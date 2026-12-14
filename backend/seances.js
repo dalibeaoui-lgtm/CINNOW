@@ -10,6 +10,11 @@ import { requete } from './db.js';
 // Nombre de salles du cinéma (affiché sur la page À propos)
 export const NB_SALLES = 10;
 
+// Films en salle : « à l'affiche », ou « prochainement » dont la date de sortie est arrivée.
+// Un film à venir passe donc tout seul à l'affiche le jour de sa sortie (avec ses séances),
+// sans modifier films.json. À utiliser dans une requête sur la table « films ».
+export const EN_SALLE = `(statut = 'a-l-affiche' or (statut = 'prochainement' and date_sortie <= current_date))`;
+
 const PROGRAMMES = [
   [
     { heure: '14:00', version: 'VF' },
@@ -80,7 +85,7 @@ export async function preparerProgramme() {
   const aujourdhui = versAAAAMMJJ(new Date());
   if (dernierJourPrepare === aujourdhui) return;
 
-  const films = await requete(`select id from films where statut = 'a-l-affiche' order by id`);
+  const films = await requete(`select id from films where ${EN_SALLE} order by id`);
   const lignes = { id: [], film: [], date: [], heure: [], version: [], salle: [] };
   films.forEach((film, rang) => {
     const salle = (rang % NB_SALLES) + 1;
@@ -132,7 +137,7 @@ async function lireSeances({ filmId = null, id = null } = {}) {
 export async function toutesLesSeances(filmId = null) {
   const seances = await lireSeances({ filmId });
   const aLAffiche = new Set(
-    (await requete(`select id from films where statut = 'a-l-affiche'`)).map((f) => f.id),
+    (await requete(`select id from films where ${EN_SALLE}`)).map((f) => f.id),
   );
   return seances.filter((s) => aLAffiche.has(s.filmId));
 }
