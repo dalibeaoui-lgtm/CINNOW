@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { CleTraduction, t } from '../../i18n/langue';
+import { EtagerePosters } from '../../components/etagere-posters/etagere-posters';
 import { Traduction } from '../../i18n/traduire.pipe';
 import { Produit } from '../../models/produit';
 import { Catalogue } from '../../services/catalogue';
@@ -19,7 +20,7 @@ type Filtre = 'tout' | Produit['categorie'];
 
 @Component({
   selector: 'app-boutique',
-  imports: [Traduction],
+  imports: [EtagerePosters, Traduction],
   templateUrl: './boutique.html',
   styleUrl: './boutique.scss',
 })

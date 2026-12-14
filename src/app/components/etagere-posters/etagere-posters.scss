@@ -1,0 +1,234 @@
+// --hauteur (hauteur d'un poster) et --ouvert (largeur d'un poster ouvert) sont posées par le composant.
+// Pas de meuble : les posters sont posés directement sur la page blanche.
+:host {
+  display: block;
+}
+
+// Une rangée de posters
+.etagere {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: var(--hauteur);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etagere + .etagere {
+  margin-top: 48px;
+}
+
+// ---------- Un poster ----------
+// Fermé : un dos étroit (une tranche de l'affiche). Ouvert : l'affiche entière.
+.livre {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 92%;
+  overflow: hidden;
+  border-radius: 2px 2px 0 0;
+  background: var(--noir);
+  transition:
+    flex 0.55s var(--courbe),
+    height 0.55s var(--courbe),
+    box-shadow 0.55s;
+}
+
+// Des hauteurs un peu différentes, comme de vrais livres
+.livre:nth-child(3n + 1) {
+  height: 96%;
+}
+
+.livre:nth-child(4n + 2) {
+  height: 88%;
+}
+
+.livre--ouvert {
+  flex: 0 0 var(--ouvert);
+  height: 100%;
+  box-shadow: 0 10px 28px rgba(8, 8, 8, 0.35);
+}
+
+.livre__dos {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.55) saturate(0.85);
+    transition: filter 0.55s;
+  }
+
+  // Relief du dos : un côté plus sombre
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.12),
+      transparent 30%,
+      rgba(8, 8, 8, 0.35)
+    );
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--or);
+    outline-offset: -3px;
+  }
+}
+
+// Titre écrit de haut en bas sur le dos
+.livre__titre {
+  position: absolute;
+  inset: 14px 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  color: var(--blanc);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px rgba(8, 8, 8, 0.8);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transition: opacity 0.3s;
+}
+
+.livre--ouvert .livre__dos {
+  cursor: default;
+
+  img {
+    filter: none;
+  }
+
+  &::after {
+    opacity: 0;
+  }
+}
+
+.livre--ouvert .livre__titre {
+  opacity: 0;
+}
+
+// Nom, prix et bouton, en bas du poster ouvert
+.livre__infos {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 10px;
+  padding: 48px 14px 14px;
+  background: linear-gradient(180deg, transparent, rgba(8, 8, 8, 0.88) 45%);
+  color: var(--blanc);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--courbe);
+  pointer-events: none;
+}
+
+.livre--ouvert .livre__infos {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.25s;
+  pointer-events: auto;
+}
+
+.livre__nom {
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.livre__bas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.livre__prix {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.livre__ajouter {
+  padding: 8px 12px;
+}
+
+// Boutons − / + sur fond sombre
+.quantite {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--blanc);
+
+  button {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: none;
+    color: var(--blanc);
+    font: inherit;
+    font-size: 17px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--blanc);
+      color: var(--noir);
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+  }
+
+  span {
+    min-width: 22px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+  }
+}
+
+// ---------- Téléphone ----------
+@media (max-width: 600px) {
+  .etagere {
+    gap: 2px;
+  }
+
+  .etagere + .etagere {
+    margin-top: 32px;
+  }
+
+  .livre__titre {
+    font-size: 10px;
+  }
+}
+
+// « Réduire les animations » : le poster s'ouvre sans glisser
+@media (prefers-reduced-motion: reduce) {
+  .livre,
+  .livre__dos img,
+  .livre__infos {
+    transition: none;
+  }
+}

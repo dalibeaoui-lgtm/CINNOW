@@ -182,7 +182,7 @@
     @if (avis().length) {
       <ul class="liste-avis">
         @for (un of avis(); track un.id; let i = $index) {
-          <li class="un-avis" appApparition [style.--delai]="i * 0.08 + 's'">
+          <li class="un-avis" appApparition [style.--delai]="(i < 3 ? i : 3) * 0.08 + 's'">
             <p
               class="etoiles"
               role="img"

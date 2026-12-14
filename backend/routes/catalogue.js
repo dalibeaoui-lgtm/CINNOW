@@ -3,13 +3,16 @@
 
 import { Router } from 'express';
 import { requete, sansVides } from '../db.js';
-import { toutesLesSeances, trouverSeance } from '../seances.js';
+import { EN_SALLE, toutesLesSeances, trouverSeance } from '../seances.js';
 
 const routeur = Router();
 
 // Une ligne de la table « films » → l'objet Film du site (noms en camelCase, champs vides retirés)
+// Le statut envoyé tient compte de la date du jour : un film sorti est « à l'affiche » (voir EN_SALLE).
 const COLONNES_FILM = `id, titre, realisateur, duree, genre, synopsis, affiche, photo,
-  bande_annonce as "bandeAnnonce", note, statut, a_la_une as "aLaUne", date_sortie as "dateSortie",
+  bande_annonce as "bandeAnnonce", note,
+  case when ${EN_SALLE} then 'a-l-affiche' else statut end as statut,
+  a_la_une as "aLaUne", date_sortie as "dateSortie",
   acteurs, mots_cles as "motsCles", traductions`;
 
 // « aLaUne: false » est retiré, comme dans films.json (seuls les films à la une ont ce champ)

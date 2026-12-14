@@ -26,76 +26,81 @@
         <p class="etiquette">{{ 'bout.nbProduits' | tn: section.produits.length }}</p>
       </div>
 
-      <ul class="produits">
-        @for (produit of section.produits; track produit.id) {
-          @let quantite = lePanier.quantite(produit.id);
-          <li class="produit">
-            <div
-              class="produit__image"
-              [class.produit__image--poster]="produit.categorie === 'poster' && produit.image"
-            >
-              @if (produit.categorie === 'poster' && produit.image) {
-                <!-- Poster : affiché en entier, debout dans la case -->
-                <img
-                  [src]="produit.image"
-                  [alt]="produit.nom"
-                  width="600"
-                  height="900"
-                  loading="lazy"
-                />
-              } @else {
-                <!-- Snack ou boisson : photo détourée (ou le nom sur une vignette de couleur, sans photo) -->
-                <div class="vignette {{ vignette(produit) }}">
-                  @if (produit.image) {
-                    <img
-                      class="vignette__photo"
-                      [src]="produit.image"
-                      [alt]="produit.nom"
-                      width="800"
-                      height="800"
-                      loading="lazy"
-                    />
-                  } @else {
-                    <span aria-hidden="true">{{ produit.nom }}</span>
-                  }
-                </div>
-              }
-            </div>
+      @if (section.id === 'posters') {
+        <!-- Posters : rangés comme des livres, le poster sous la souris s'ouvre -->
+        <app-etagere-posters [produits]="section.produits" (ajouter)="ajouter($event)" />
+      } @else {
+        <ul class="produits">
+          @for (produit of section.produits; track produit.id) {
+            @let quantite = lePanier.quantite(produit.id);
+            <li class="produit">
+              <div
+                class="produit__image"
+                [class.produit__image--poster]="produit.categorie === 'poster' && produit.image"
+              >
+                @if (produit.categorie === 'poster' && produit.image) {
+                  <!-- Poster : affiché en entier, debout dans la case -->
+                  <img
+                    [src]="produit.image"
+                    [alt]="produit.nom"
+                    width="600"
+                    height="900"
+                    loading="lazy"
+                  />
+                } @else {
+                  <!-- Snack ou boisson : photo détourée (ou le nom sur une vignette de couleur, sans photo) -->
+                  <div class="vignette {{ vignette(produit) }}">
+                    @if (produit.image) {
+                      <img
+                        class="vignette__photo"
+                        [src]="produit.image"
+                        [alt]="produit.nom"
+                        width="800"
+                        height="800"
+                        loading="lazy"
+                      />
+                    } @else {
+                      <span aria-hidden="true">{{ produit.nom }}</span>
+                    }
+                  </div>
+                }
+              </div>
 
-            <h3 class="produit__nom">{{ produit.nom }}</h3>
-            <p class="produit__description">{{ produit.description }}</p>
+              <h3 class="produit__nom">{{ produit.nom }}</h3>
+              <p class="produit__description">{{ produit.description }}</p>
 
-            <div class="produit__bas">
-              <span class="produit__prix">{{ formaterPrix(produit.prix) }}</span>
+              <div class="produit__bas">
+                <span class="produit__prix">{{ formaterPrix(produit.prix) }}</span>
 
-              @if (quantite) {
-                <div class="quantite">
-                  <button
-                    type="button"
-                    [attr.aria-label]="'commun.retirer' | t: { nom: produit.nom }"
-                    (click)="lePanier.changerQuantite(produit, -1)"
-                  >
-                    −
+                @if (quantite) {
+                  <div class="quantite">
+                    <button
+                      type="button"
+                      [attr.aria-label]="'commun.retirer' | t: { nom: produit.nom }"
+                      (click)="lePanier.changerQuantite(produit, -1)"
+                    >
+                      −
+                    </button>
+                    <span>{{ quantite }}</span>
+                    <button
+                      type="button"
+                      [attr.aria-label]="'commun.ajouterNom' | t: { nom: produit.nom }"
+                      [disabled]="quantite >= 10"
+                      (click)="lePanier.changerQuantite(produit, 1)"
+                    >
+                      +
+                    </button>
+                  </div>
+                } @else {
+                  <button class="bouton" type="button" (click)="ajouter(produit)">
+                    {{ 'bout.ajouter' | t }}
                   </button>
-                  <span>{{ quantite }}</span>
-                  <button
-                    type="button"
-                    [attr.aria-label]="'commun.ajouterNom' | t: { nom: produit.nom }"
-                    [disabled]="quantite >= 10"
-                    (click)="lePanier.changerQuantite(produit, 1)"
-                  >
-                    +
-                  </button>
-                </div>
-              } @else {
-                <button class="bouton" type="button" (click)="ajouter(produit)">
-                  {{ 'bout.ajouter' | t }}
-                </button>
-              }
-            </div>
-          </li>
-        }
-      </ul>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
     </section>
   }
 </section>
