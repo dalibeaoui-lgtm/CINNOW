@@ -4,10 +4,8 @@
 
   <div class="reservation">
     <div class="principal">
-      <!-- En-tête : retour, étapes, titre -->
+      <!-- En-tête : retour, titre -->
       <a class="retour" [routerLink]="['/film', f.id]">← {{ f.titre }}</a>
-
-      <app-etapes [courantes]="[2, 3]" />
 
       <h1 class="grand-titre titre-page">{{ 'resa.titre' | t }}</h1>
       <p class="infos">

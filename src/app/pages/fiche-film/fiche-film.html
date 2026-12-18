@@ -200,9 +200,12 @@
     }
 
     @if (enSalle()) {
-      <a class="bouton bouton--or" routerLink="/mon-compte" [queryParams]="{ onglet: 'avis' }">{{
-        'fiche.noter' | t
-      }}</a>
+      <a
+        class="bouton bouton--or"
+        routerLink="/mon-compte"
+        [queryParams]="{ onglet: 'avis', film: film.id }"
+        >{{ 'fiche.noter' | t }}</a
+      >
     }
   </section>
 

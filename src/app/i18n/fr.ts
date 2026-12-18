@@ -121,12 +121,6 @@ export const fr = {
   'fiche.introuvableTexte': 'Ce film n’est pas (ou plus) dans notre programme.',
 
   // ---------- Barre des étapes ----------
-  'etapes.label': 'Étapes de la réservation',
-  'etapes.seance': 'Séance',
-  'etapes.places': 'Places',
-  'etapes.snacks': 'Snacks',
-  'etapes.paiement': 'Paiement',
-  'etapes.terminee': '(terminée)',
 
   // ---------- Réservation ----------
   'resa.titre': 'Choisissez vos places',
@@ -298,6 +292,11 @@ export const fr = {
   'compte.aucuneCommande': 'Aucune commande pour le moment.',
   'compte.allerBoutique': 'Aller à la boutique →',
   'compte.question': 'Qu’avez-vous pensé de ces séances ?',
+  'compte.noterDeja': 'Vous avez déjà noté {titre} : vous pouvez modifier votre avis ci-dessous.',
+  'compte.noterApres': 'Vous pourrez noter {titre} après votre séance du {date} à {heure}.',
+  'compte.noterPasVu':
+    'Pour noter {titre}, il faut l’avoir vu à CINNOW : chaque avis est lié à un billet. Revenez ici après votre séance.',
+  'compte.voirSeances': 'Voir les séances →',
   'compte.noter': 'Noter →',
   'compte.leFilm': 'Le film',
   'compte.leService': 'Le service',

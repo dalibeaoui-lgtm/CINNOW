@@ -7,7 +7,6 @@
 :host {
   --gris: #a29e93;
   --trait: rgba(255, 255, 255, 0.14);
-  --etapes-contraste: var(--noir); // chiffres noirs dans les ronds blancs de la barre des étapes
 
   display: block;
   min-height: 100vh;
@@ -153,8 +152,6 @@
 // « Avec les 2 articles de votre panier… » : le panier de la boutique est payé avec la séance
 .recap__panier {
   margin: 0;
-  padding-left: 10px;
-  border-left: 2px solid var(--or);
   font-size: 13px;
   line-height: 1.5;
   color: var(--gris);

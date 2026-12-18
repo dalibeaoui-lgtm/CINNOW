@@ -103,6 +103,21 @@
   margin-top: 56px;
 }
 
+// « Pour noter … il faut l'avoir vu » : une simple phrase, sans encadré
+.message-notation {
+  max-width: 640px;
+  margin: 40px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+
+  a {
+    margin-left: 6px;
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+}
+
 .sous-titre {
   margin: 0 0 24px;
   font-size: clamp(20px, 2vw, 28px);
@@ -567,9 +582,6 @@
 
 .erreur {
   margin: 0;
-  padding: 10px 14px;
-  border-left: 3px solid var(--rouille);
-  background: #fdf3e6;
   color: var(--rouille);
   font-size: 14px;
 }

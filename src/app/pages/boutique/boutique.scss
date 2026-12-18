@@ -1,4 +1,4 @@
-// ---------- Titre et filtres ----------
+// ---------- Titre ----------
 .boutique {
   padding-bottom: 120px;
 }
@@ -14,50 +14,10 @@
 
 .boutique__intro {
   max-width: 46ch;
-  margin: 0 0 28px;
+  margin: 0 0 64px;
   font-size: clamp(17px, 1.6vw, 22px);
   line-height: 1.4;
   color: var(--gris);
-}
-
-.filtres {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 48px;
-}
-
-.filtre {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  border: 1px solid var(--trait);
-  border-radius: 999px;
-  background: var(--blanc);
-  color: var(--noir);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-  transition:
-    background 0.25s,
-    color 0.25s,
-    border-color 0.25s;
-
-  &:hover {
-    border-color: var(--noir);
-  }
-}
-
-.filtre__nombre {
-  font-size: 11px;
-  opacity: 0.5;
-}
-
-.filtre--actif {
-  background: var(--noir);
-  border-color: var(--noir);
-  color: var(--blanc);
 }
 
 // ---------- Les 2 parties : snacks & boissons, puis posters ----------

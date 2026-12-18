@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Etapes } from '../../components/etapes/etapes';
 import { QrCode } from '../../components/qr-code/qr-code';
 import { t } from '../../i18n/langue';
 import { Traduction } from '../../i18n/traduire.pipe';
@@ -11,7 +10,7 @@ import { dateLongue, formaterPrix, numeroCourt } from '../../utils/formats';
 
 @Component({
   selector: 'app-confirmation',
-  imports: [RouterLink, Etapes, QrCode, Traduction],
+  imports: [RouterLink, QrCode, Traduction],
   templateUrl: './confirmation.html',
   styleUrl: './confirmation.scss',
 })
