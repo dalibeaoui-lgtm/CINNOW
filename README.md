@@ -267,7 +267,7 @@ npm run test:api    # tests du serveur (outil de test intégré à Node.js)
 npm run test:tout   # les deux, une seule fois
 ```
 
-- **Site (86 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
+- **Site (83 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
   panier (et son tiroir, qui s'ouvre sans changer de page), barre des étapes, QR code, barre de recherche (dont les suggestions de l'IA, avec un faux
   serveur), bouton de langue, menu du téléphone,
   barre de chargement, formulaire de contact, modification et suppression des avis, connexion
@@ -361,7 +361,7 @@ cinnow/
 │       ├── app.config.ts  Réglages d'Angular (routeur…)
 │       ├── pages/         Une page = un dossier (14 pages : accueil, fiche-film, reservation, contact, guichet…)
 │       ├── components/    Morceaux réutilisés sur plusieurs pages (header, footer, carte-film,
-│       │                  carte-actualite, etapes, qr-code, fond-films, barre-navigation,
+│       │                  carte-actualite, qr-code, fond-films, barre-navigation,
 │       │                  plan-salle, entete-guichet, tiroir-panier)
 │       ├── directives/    Comportements ajoutés aux balises (apparition au défilement)
 │       ├── services/      Appels à l'API (api, catalogue) et état partagé (compte, panier, avis…)

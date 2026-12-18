@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FondFilms } from '../../components/fond-films/fond-films';
 import { Apparition } from '../../directives/apparition';
@@ -81,15 +81,11 @@ export class Faq {
     { id: 'fauteuil', categorie: 'acces', question: 'faq.q.fauteuil', reponse: 'faq.r.fauteuil' },
   ];
 
-  // Thème choisi avec les boutons (« toutes » = tout afficher)
-  protected readonly filtre = signal<Categorie | 'toutes'>('toutes');
-
-  // Les thèmes à afficher, chacun avec ses questions
-  protected readonly groupes = computed(() =>
-    this.categories
-      .filter((c) => this.filtre() === 'toutes' || this.filtre() === c.id)
-      .map((c) => ({ ...c, questions: this.questions.filter((q) => q.categorie === c.id) })),
-  );
+  // Tous les thèmes, chacun avec ses questions
+  protected readonly groupes = this.categories.map((c) => ({
+    ...c,
+    questions: this.questions.filter((q) => q.categorie === c.id),
+  }));
 
   // Valeurs glissées dans les réponses : mêmes chiffres que le reste du site (page À propos, salle)
   protected readonly valeurs = computed(() => {

@@ -119,12 +119,6 @@ export const en: Record<keyof typeof fr, string> = {
   'fiche.introuvableTexte': 'This film is not (or no longer) in our programme.',
 
   // ---------- Steps bar ----------
-  'etapes.label': 'Booking steps',
-  'etapes.seance': 'Showtime',
-  'etapes.places': 'Seats',
-  'etapes.snacks': 'Snacks',
-  'etapes.paiement': 'Payment',
-  'etapes.terminee': '(done)',
 
   // ---------- Booking ----------
   'resa.titre': 'Choose your seats',
@@ -295,6 +289,11 @@ export const en: Record<keyof typeof fr, string> = {
   'compte.aucuneCommande': 'No orders yet.',
   'compte.allerBoutique': 'Go to the shop →',
   'compte.question': 'What did you think of these showtimes?',
+  'compte.noterDeja': 'You have already rated {titre}: you can edit your review below.',
+  'compte.noterApres': 'You can rate {titre} after your screening on {date} at {heure}.',
+  'compte.noterPasVu':
+    'To rate {titre}, you need to have seen it at CINNOW: each review is linked to a ticket. Come back here after your screening.',
+  'compte.voirSeances': 'See showtimes →',
   'compte.noter': 'Rate →',
   'compte.leFilm': 'The film',
   'compte.leService': 'The service',

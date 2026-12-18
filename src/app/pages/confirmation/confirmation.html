@@ -1,9 +1,5 @@
 @if (achat(); as a) {
   <section class="page confirmation">
-    @if (reservation()) {
-      <app-etapes class="sans-impression" [courantes]="[]" />
-    }
-
     <!-- Message de réussite -->
     <div class="succes">
       <span class="succes__rond" aria-hidden="true">

@@ -217,6 +217,16 @@
 
       <!-- ========== Mes avis ========== -->
       @case ('avis') {
+        <!-- Arrivée par « Noter ce film » sans pouvoir le noter : on explique pourquoi -->
+        @if (messageNotation()) {
+          <p class="message-notation" role="status">
+            {{ messageNotation() }}
+            @if (filmPasVu()) {
+              <a [routerLink]="['/film', film()]">{{ 'compte.voirSeances' | t }}</a>
+            }
+          </p>
+        }
+
         @if (aNoter().length) {
           <section class="bloc" aria-labelledby="titre-a-noter">
             <h2 id="titre-a-noter" class="sous-titre">{{ 'compte.question' | t }}</h2>

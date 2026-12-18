@@ -118,9 +118,6 @@
 
 .info {
   margin: 0;
-  padding: 18px 20px;
-  background: #faf8f3;
-  border-left: 3px solid var(--or);
   font-size: 15px;
   line-height: 1.5;
 
@@ -221,8 +218,6 @@
 // « Avec les 2 articles de votre panier… » : le panier de la boutique est payé avec la séance
 .recap__panier {
   margin: 0;
-  padding-left: 10px;
-  border-left: 2px solid var(--or);
   font-size: 13px;
   line-height: 1.5;
   color: var(--gris);
@@ -246,9 +241,6 @@
 }
 
 .erreur-serveur {
-  padding: 14px 16px;
-  border-left: 3px solid var(--rouille);
-  background: #fdf3e6;
   color: var(--rouille);
   font-size: 14px;
   line-height: 1.45;

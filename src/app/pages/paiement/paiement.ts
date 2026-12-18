@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Etapes } from '../../components/etapes/etapes';
 import { CleTraduction, t } from '../../i18n/langue';
 import { Traduction } from '../../i18n/traduire.pipe';
 import { Produit } from '../../models/produit';
@@ -34,7 +33,7 @@ const enMoisAnnee = (texte: string) => {
 // envoyée au serveur, qui vérifie les places et calcule le prix. Stripe (mode test) viendra plus tard.
 @Component({
   selector: 'app-paiement',
-  imports: [FormsModule, RouterLink, Etapes, Traduction],
+  imports: [FormsModule, RouterLink, Traduction],
   templateUrl: './paiement.html',
   styleUrl: './paiement.scss',
 })

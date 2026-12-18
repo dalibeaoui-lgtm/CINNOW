@@ -16,8 +16,6 @@ import { Catalogue } from '../../services/catalogue';
 import { Panier } from '../../services/panier';
 import { formaterPrix } from '../../utils/formats';
 
-type Filtre = 'tout' | Produit['categorie'];
-
 @Component({
   selector: 'app-boutique',
   imports: [EtagerePosters, Traduction],
@@ -30,29 +28,13 @@ export class Boutique {
 
   protected readonly lePanier = inject(Panier);
 
-  // ---------- Filtres ----------
-  // « libelle » et « titre » : clés des textes, traduites dans le HTML
-  protected readonly filtres: { id: Filtre; libelle: CleTraduction }[] = [
-    { id: 'tout', libelle: 'bout.tout' },
-    { id: 'snack', libelle: 'bout.snacks' },
-    { id: 'boisson', libelle: 'bout.boissons' },
-    { id: 'poster', libelle: 'bout.posters' },
-  ];
-  protected readonly filtre = signal<Filtre>('tout');
-
   // Produits envoyés par le serveur
   private readonly catalogue = inject(Catalogue);
   private readonly tousLesProduits = this.catalogue.produits;
 
-  protected readonly produits = computed(() =>
-    this.filtre() === 'tout'
-      ? this.tousLesProduits()
-      : this.tousLesProduits().filter((p) => p.categorie === this.filtre()),
-  );
-
-  // Les produits filtrés, rangés en 2 parties séparées sur la page
+  // Les produits rangés en 2 parties séparées sur la page
   protected readonly sections = computed(() => {
-    const produits = this.produits();
+    const produits = this.tousLesProduits();
     return [
       {
         id: 'snacks',
@@ -66,13 +48,6 @@ export class Boutique {
       },
     ].filter((section) => section.produits.length > 0);
   });
-
-  protected nombreDans(filtre: Filtre): number {
-    const produits = this.tousLesProduits();
-    return filtre === 'tout'
-      ? produits.length
-      : produits.filter((p) => p.categorie === filtre).length;
-  }
 
   // ---------- Panier ----------
   // Petit message « Popcorn moyen ajouté au panier » qui disparaît tout seul

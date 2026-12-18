@@ -1,29 +1,14 @@
 <section class="page boutique" [class.boutique--avec-barre]="lePanier.nombre()">
-  <!-- Titre et filtres -->
+  <!-- Titre -->
   <p class="etiquette">{{ 'bout.etiquette' | t }}</p>
   <h1 class="grand-titre boutique__titre">{{ 'bout.titre' | t }}</h1>
   <p class="boutique__intro">{{ 'bout.intro' | t }}</p>
-
-  <div class="filtres" role="group" [attr.aria-label]="'bout.filtrer' | t">
-    @for (f of filtres; track f.id) {
-      <button
-        type="button"
-        class="filtre"
-        [class.filtre--actif]="filtre() === f.id"
-        [attr.aria-pressed]="filtre() === f.id"
-        (click)="filtre.set(f.id)"
-      >
-        {{ f.libelle | t }} <span class="filtre__nombre">{{ nombreDans(f.id) }}</span>
-      </button>
-    }
-  </div>
 
   <!-- Produits, en 2 parties : snacks & boissons, puis posters (une partie vide n'est pas affichée) -->
   @for (section of sections(); track section.id) {
     <section class="partie" [attr.aria-labelledby]="'titre-' + section.id">
       <div class="partie__entete">
         <h2 class="partie__titre" [id]="'titre-' + section.id">{{ section.titre | t }}</h2>
-        <p class="etiquette">{{ 'bout.nbProduits' | tn: section.produits.length }}</p>
       </div>
 
       @if (section.id === 'posters') {

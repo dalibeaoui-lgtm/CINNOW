@@ -6,30 +6,8 @@
     <p class="entete__intro">{{ 'faq.intro' | t }}</p>
   </header>
 
-  <!-- Filtre par thème -->
-  <div class="filtres" role="group" [attr.aria-label]="'faq.filtrer' | t" appApparition>
-    <button
-      type="button"
-      class="filtre"
-      [attr.aria-pressed]="filtre() === 'toutes'"
-      (click)="filtre.set('toutes')"
-    >
-      {{ 'faq.toutes' | t }}
-    </button>
-    @for (c of categories; track c.id) {
-      <button
-        type="button"
-        class="filtre"
-        [attr.aria-pressed]="filtre() === c.id"
-        (click)="filtre.set(c.id)"
-      >
-        {{ c.libelle | t }}
-      </button>
-    }
-  </div>
-
   <!-- Questions, rangées par thème -->
-  @for (groupe of groupes(); track groupe.id) {
+  @for (groupe of groupes; track groupe.id) {
     <section class="groupe" [attr.aria-labelledby]="'theme-' + groupe.id">
       <h2 class="groupe__titre" [id]="'theme-' + groupe.id">{{ groupe.libelle | t }}</h2>
       <div class="questions">

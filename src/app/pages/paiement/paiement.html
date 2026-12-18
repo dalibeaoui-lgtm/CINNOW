@@ -13,8 +13,6 @@
     <!-- En-tête -->
     @if (estBoutique()) {
       <p class="etiquette">{{ 'pay.boutiqueEtiquette' | t }}</p>
-    } @else {
-      <app-etapes [courantes]="[4]" />
     }
 
     <h1 class="grand-titre paiement__titre">{{ 'pay.titre' | t }}</h1>

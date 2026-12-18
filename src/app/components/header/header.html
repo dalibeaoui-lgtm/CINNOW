@@ -113,7 +113,7 @@
           <!-- Après les titres : les films proposés par la recherche intelligente -->
           @if (i === resultats().length) {
             <li role="presentation" class="resultats__groupe">
-              ✨ {{ 'recherche.suggestions' | t }}
+              {{ 'recherche.suggestions' | t }}
             </li>
           }
           <!-- mousedown (et pas click) : le clic arrive avant que le champ perde le focus et ferme la liste -->
@@ -138,11 +138,11 @@
         }
       </ul>
       @if (suggestionsEnCours()) {
-        <p class="resultats__ia" role="status">✨ {{ 'recherche.iaEnCours' | t }}</p>
+        <p class="resultats__ia" role="status">{{ 'recherche.iaEnCours' | t }}</p>
       }
     } @else if (suggestionsEnCours()) {
       <p id="resultats-recherche" class="resultats__ia" role="status">
-        ✨ {{ 'recherche.iaEnCours' | t }}
+        {{ 'recherche.iaEnCours' | t }}
       </p>
     } @else {
       <p id="resultats-recherche" class="resultats__vide">
@@ -189,7 +189,7 @@
     <ul class="menu-mobile__films" [attr.aria-label]="'recherche.resultats' | t">
       @for (film of tousLesResultats(); track film.id; let i = $index) {
         @if (i === resultats().length) {
-          <li class="menu-mobile__groupe">✨ {{ 'recherche.suggestions' | t }}</li>
+          <li class="menu-mobile__groupe">{{ 'recherche.suggestions' | t }}</li>
         }
         <li>
           <a [routerLink]="['/film', film.id]" (click)="fermerMenu()">
@@ -206,7 +206,7 @@
         }
       }
       @if (suggestionsEnCours()) {
-        <li class="menu-mobile__vide" role="status">✨ {{ 'recherche.iaEnCours' | t }}</li>
+        <li class="menu-mobile__vide" role="status">{{ 'recherche.iaEnCours' | t }}</li>
       }
     </ul>
   } @else {

@@ -9,7 +9,6 @@ import {
   untracked,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Etapes } from '../../components/etapes/etapes';
 import { PlanSalle } from '../../components/plan-salle/plan-salle';
 import { Traduction } from '../../i18n/traduire.pipe';
 import { Produit } from '../../models/produit';
@@ -26,7 +25,7 @@ const triPlaces = (a: string, b: string) =>
 
 @Component({
   selector: 'app-reservation',
-  imports: [RouterLink, Etapes, PlanSalle, Traduction],
+  imports: [RouterLink, PlanSalle, Traduction],
   templateUrl: './reservation.html',
   styleUrl: './reservation.scss',
 })

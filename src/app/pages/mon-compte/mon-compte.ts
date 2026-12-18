@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -34,8 +43,10 @@ const ONGLETS: Onglet[] = ['billets', 'commandes', 'avis', 'profil'];
   styleUrl: './mon-compte.scss',
 })
 export class MonCompte {
-  // ?onglet=avis dans l'adresse ouvre directement l'onglet des avis (lien « Noter ce film »)
+  // ?onglet=avis dans l'adresse ouvre directement l'onglet des avis.
+  // ?film=12 (lien « Noter ce film » de la fiche) ouvre en plus le formulaire de ce film.
   readonly onglet = input<string>();
+  readonly film = input<string>();
 
   private readonly compte = inject(Compte);
   private readonly avisService = inject(AvisService);
@@ -221,6 +232,50 @@ export class MonCompte {
   protected readonly aNoter = computed(() =>
     this.passes().filter(({ billet }) => !this.avisDuBillet(billet.id)),
   );
+
+  // ---------- « Noter ce film » depuis la fiche d'un film (?film=12) ----------
+  // Un avis est lié à un billet : on ne peut noter qu'un film vu à CINNOW (le serveur le vérifie).
+  private readonly filmANoter = computed(() => this.catalogue.film(Number(this.film())));
+
+  // Film vu et pas encore noté : son formulaire s'ouvre tout seul (une fois), et la page y descend
+  private filmDejaOuvert?: number;
+  private readonly ouvrirFilmDemande = effect(() => {
+    const film = this.filmANoter();
+    const aNoter = film && this.aNoter().find((b) => b.film.id === film.id);
+    if (!aNoter || this.filmDejaOuvert === film.id) return;
+    this.filmDejaOuvert = film.id;
+    untracked(() => this.ouvrirNotation(aNoter.billet.id));
+    setTimeout(() =>
+      document.querySelector('.a-noter--ouvert')?.scrollIntoView({ block: 'center' }),
+    );
+  });
+
+  // Sinon, une phrase explique pourquoi le formulaire ne s'ouvre pas :
+  // déjà noté, séance encore à venir, ou film pas (encore) vu à CINNOW
+  private readonly etatNotation = computed(() => {
+    const film = this.filmANoter();
+    if (!film || this.aNoter().some((b) => b.film.id === film.id)) return null;
+    if (this.mesAvis().some(({ avis }) => avis.filmId === film.id)) return { film, cas: 'deja' };
+    const prochaine = this.aVenir().find((b) => b.film.id === film.id);
+    return prochaine ? { film, cas: 'apres', seance: prochaine.seance } : { film, cas: 'pasVu' };
+  });
+
+  protected readonly filmPasVu = computed(() => this.etatNotation()?.cas === 'pasVu');
+
+  protected readonly messageNotation = computed(() => {
+    const etat = this.etatNotation();
+    if (!etat) return '';
+    const titre = etat.film.titre;
+    if (etat.cas === 'deja') return t('compte.noterDeja', { titre });
+    if (etat.seance) {
+      return t('compte.noterApres', {
+        titre,
+        date: dateLongue(etat.seance.date),
+        heure: etat.seance.heure,
+      });
+    }
+    return t('compte.noterPasVu', { titre });
+  });
 
   // Formulaire de notation (un seul ouvert à la fois)
   protected readonly billetANoter = signal<number | null>(null);
