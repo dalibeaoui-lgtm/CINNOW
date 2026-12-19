@@ -69,7 +69,7 @@ routeur.post('/', exigerConnexion, async (req, res) => {
            from reservations r
            join seances s on s.id = r.seance_id
            join utilisateurs u on u.id = r.utilisateur_id
-           where r.id = $1 and r.utilisateur_id = $2`,
+           where r.id = $1 and r.utilisateur_id = $2 and r.annulee_le is null`,
           [billetId, req.utilisateurId],
         )
       : [];

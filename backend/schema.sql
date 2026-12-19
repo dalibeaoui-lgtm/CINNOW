@@ -181,3 +181,23 @@ alter table places_reservees add column if not exists
 -- Vente au guichet : le compte du personnel (e-mail en @cinnow.com) qui a vendu les places
 alter table reservations add column if not exists
   vendeur_id bigint references utilisateurs (id) on delete set null;
+
+-- ---------- Billets annulés par le cinéma (historique du guichet) ----------
+
+-- Quand le personnel annule un billet, la place est retirée de places_reservees (elle redevient
+-- libre) et gardée ici : le spectateur voit dans « Mon compte » « Annulé par le cinéma ».
+create table if not exists places_annulees (
+  reservation_id bigint not null references reservations (id) on delete cascade,
+  place          text not null check (place ~ '^[A-Z]\d{1,2}$'),
+  tarif          text not null check (tarif in ('plein', 'etudiant', 'enfant')),
+  prix           numeric(8, 3) not null,                      -- le prix de cette place (selon son tarif)
+  annule_le      timestamptz not null default now(),
+  annule_par     bigint references utilisateurs (id) on delete set null,
+  primary key (reservation_id, place)
+);
+
+-- Montant déjà remboursé, et date à laquelle toute la réservation a été annulée par le cinéma
+-- (vide tant qu'il lui reste au moins une place)
+alter table reservations add column if not exists
+  rembourse numeric(8, 3) not null default 0 check (rembourse >= 0);
+alter table reservations add column if not exists annulee_le timestamptz;

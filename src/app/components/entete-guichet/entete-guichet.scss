@@ -22,11 +22,17 @@
   }
 }
 
+.entete__gauche {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  justify-self: start;
+}
+
 .entete__logo {
   display: flex;
   align-items: center;
   gap: 14px;
-  justify-self: start;
   color: var(--blanc);
   text-decoration: none;
 
@@ -45,6 +51,33 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+// Vente / Historique : le lien de la page ouverte est souligné en or
+.entete__nav {
+  display: flex;
+  gap: 20px;
+
+  a {
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+    color: #d9d4c7;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--blanc);
+    }
+  }
+
+  a.actif {
+    border-bottom-color: var(--or);
+    color: var(--blanc);
+  }
 }
 
 .entete__horloge {
@@ -121,6 +154,44 @@
 @media (max-width: 600px) {
   .entete {
     gap: 8px 12px;
+  }
+
+  // Le logo et les liens deviennent deux cases de la grille :
+  // ligne 1 = logo + déconnexion, ligne 2 = Vente / Historique + horloge
+  .entete__gauche {
+    display: contents;
+  }
+
+  .entete__logo {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .entete__droite {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .entete__nav {
+    grid-row: 2;
+    grid-column: 1;
+    gap: 16px;
+
+    a {
+      font-size: 11px;
+    }
+  }
+
+  .entete__horloge {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: end;
+    gap: 8px;
+    font-size: 12px;
+
+    strong {
+      font-size: 18px;
+    }
   }
 
   .entete__logo {

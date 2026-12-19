@@ -1,15 +1,16 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { infosLangue, langueActive } from '../../i18n/langue';
 import { Traduction } from '../../i18n/traduire.pipe';
 import { Compte } from '../../services/compte';
 import { formaterDate } from '../../utils/formats';
 
-// Barre du haut des pages du guichet (à la place du menu public) : logo, « Guichet »,
+// Barre du haut des pages du guichet (à la place du menu public) : logo, « Guichet », liens Vente /
+// Historique,
 // date et heure, employé connecté, langue et déconnexion. Elle n'est pas imprimée avec les billets.
 @Component({
   selector: 'app-entete-guichet',
-  imports: [RouterLink, Traduction],
+  imports: [RouterLink, RouterLinkActive, Traduction],
   templateUrl: './entete-guichet.html',
   styleUrl: './entete-guichet.scss',
 })

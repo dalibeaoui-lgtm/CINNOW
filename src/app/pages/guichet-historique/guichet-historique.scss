@@ -1,0 +1,279 @@
+// Guichet, historique des billets (fond clair, comme la page des films du guichet)
+.historique {
+  padding-top: 48px; // pas de menu fixe au-dessus : seulement la barre du guichet
+  padding-bottom: 96px;
+}
+
+.historique .grand-titre {
+  font-size: clamp(40px, 4.5vw, 64px);
+}
+
+.intro {
+  max-width: 620px;
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--gris);
+}
+
+// ---------- Période et recherche ----------
+.outils {
+  display: grid;
+  gap: 20px;
+  margin: 28px 0 8px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--trait);
+}
+
+.recherche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 120px;
+  gap: 12px;
+}
+
+.champ {
+  display: grid;
+  gap: 6px;
+
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--noir);
+    border-radius: 0;
+    background: var(--blanc);
+    color: var(--noir);
+    font: inherit;
+    font-size: 16px; // 16 px : pas de zoom automatique sur une tablette
+
+    &:focus-visible {
+      outline: 2px solid var(--or);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.libelle {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+// ---------- Messages ----------
+.message {
+  margin: 20px 0 0;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #2f6b3a;
+}
+
+.message--erreur {
+  color: var(--rouille);
+}
+
+.compte {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 20px 0 12px;
+  font-size: 14px;
+  color: var(--gris);
+}
+
+.lien {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--noir);
+  }
+}
+
+.vide {
+  padding: 48px 0;
+  font-size: 17px;
+  color: var(--gris);
+}
+
+.chargement {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+// ---------- Tableau des billets ----------
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+
+  th {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--noir);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--gris);
+  }
+
+  td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--trait);
+    vertical-align: top;
+  }
+
+  strong {
+    font-weight: 500;
+  }
+}
+
+// Une deuxième ligne plus petite sous l'information principale (jour, version, tarif, e-mail…)
+.petit {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--gris);
+  overflow-wrap: anywhere;
+}
+
+.place {
+  font-family: 'Inter Tight', 'Inter', Arial, sans-serif;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+// Séance passée : on la montre (historique) mais plus pâle, et sans bouton d'annulation
+.passee td {
+  color: var(--gris);
+}
+
+// Billet annulé : gardé dans la liste, grisé, la place barrée
+.annule td {
+  color: var(--gris);
+}
+
+s.place {
+  display: block;
+  font-family: 'Inter Tight', 'Inter', Arial, sans-serif;
+  font-size: 18px;
+}
+
+.etat-annule {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid var(--rouille);
+  color: var(--rouille);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.action {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.annuler {
+  border-color: var(--rouille);
+  color: var(--rouille);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--rouille);
+    color: var(--blanc);
+  }
+}
+
+.confirmer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  font-size: 14px;
+  white-space: normal;
+}
+
+// ---------- Tablette et téléphone : chaque billet devient une carte ----------
+@media (max-width: 999px) {
+  .recherche {
+    grid-template-columns: minmax(0, 1fr) 1fr;
+  }
+
+  .champ--large {
+    grid-column: 1 / -1;
+  }
+
+  .tableau thead {
+    display: none;
+  }
+
+  .tableau,
+  .tableau tbody,
+  .tableau tr,
+  .tableau td {
+    display: block;
+  }
+
+  .tableau tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 4px 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .tableau td {
+    padding: 0;
+    border: 0;
+  }
+
+  // 1re ligne : heure · film · place ; puis salle, client et vente ; le bouton en bas
+  td[data-col='seance'] {
+    grid-row: 1 / span 2;
+  }
+
+  td[data-col='place'] {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    text-align: right;
+  }
+
+  td[data-col='salle'] {
+    grid-column: 2;
+    font-size: 13px;
+    color: var(--gris);
+  }
+
+  td[data-col='client'],
+  td[data-col='vente'] {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+
+  .action {
+    grid-column: 1 / -1;
+    width: auto;
+    margin-top: 8px;
+    text-align: left;
+  }
+
+  .confirmer {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}

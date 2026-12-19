@@ -114,11 +114,15 @@ routeur.get('/moi', exigerConnexion, async (req, res) => {
   if (!utilisateur)
     return res.status(401).json({ message: 'Compte introuvable : reconnectez-vous.' });
 
-  // Chaque billet avec ses places et ses snacks (au prix payé), du plus récent au plus ancien
+  // Chaque billet avec ses places et ses snacks (au prix payé), du plus récent au plus ancien.
+  // Les places annulées par le cinéma (guichet) restent visibles, avec le montant remboursé.
   const billets = await requete(
-    `select r.id, r.seance_id as "seanceId", r.total,
-       (select array_agg(p.place order by p.place) from places_reservees p
+    `select r.id, r.seance_id as "seanceId", r.total, r.rembourse,
+       r.annulee_le is not null as annulee,
+       (select coalesce(array_agg(p.place order by p.place), '{}') from places_reservees p
         where p.reservation_id = r.id) as places,
+       (select coalesce(array_agg(a.place order by a.place), '{}') from places_annulees a
+        where a.reservation_id = r.id) as "placesAnnulees",
        (select coalesce(json_agg(json_build_object('produit', ${PRODUIT_PAYE}, 'quantite', l.quantite)
                                  order by pr.id), '[]')
         from reservation_snacks l join produits pr on pr.id = l.produit_id

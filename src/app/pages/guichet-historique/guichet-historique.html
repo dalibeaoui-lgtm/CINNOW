@@ -1,0 +1,177 @@
+<app-entete-guichet />
+
+<section class="page historique">
+  <p class="etiquette">{{ 'guichet.histo.etiquette' | t }}</p>
+  <h1 class="grand-titre">{{ 'guichet.histo.titre' | t }}</h1>
+  <p class="intro">{{ 'guichet.histo.intro' | t }}</p>
+
+  <!-- Période, puis recherche : nom / film / n°, salle, place -->
+  <div class="outils">
+    <div class="filtres" role="group" [attr.aria-label]="'guichet.histo.periode' | t">
+      @for (p of periodes; track p) {
+        <button
+          type="button"
+          class="filtre"
+          [attr.aria-pressed]="p === periode()"
+          (click)="periode.set(p)"
+        >
+          {{ 'guichet.histo.periode.' + p | t }}
+        </button>
+      }
+    </div>
+
+    <div class="recherche">
+      <label class="champ champ--large">
+        <span class="libelle">{{ 'guichet.histo.chercher' | t }}</span>
+        <input
+          type="search"
+          autocomplete="off"
+          [placeholder]="'guichet.histo.chercherExemple' | t"
+          [value]="recherche()"
+          (input)="recherche.set($any($event.target).value)"
+        />
+      </label>
+      <label class="champ">
+        <span class="libelle">{{ 'guichet.histo.salle' | t }}</span>
+        <select [value]="salle()" (change)="salle.set(+$any($event.target).value)">
+          <option value="0">{{ 'guichet.histo.toutesSalles' | t }}</option>
+          @for (s of salles(); track s) {
+            <option [value]="s">{{ 'commun.salle' | t: { n: s } }}</option>
+          }
+        </select>
+      </label>
+      <label class="champ champ--court">
+        <span class="libelle">{{ 'guichet.histo.place' | t }}</span>
+        <input
+          type="search"
+          autocomplete="off"
+          maxlength="3"
+          [placeholder]="'guichet.histo.placeExemple' | t"
+          [value]="place()"
+          (input)="place.set($any($event.target).value)"
+        />
+      </label>
+    </div>
+  </div>
+
+  @if (message(); as m) {
+    <p class="message" [class.message--erreur]="m.erreur" role="status">{{ m.texte }}</p>
+  }
+
+  @if (billets() === null) {
+    <div class="chargement" aria-busy="true">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="squelette" style="height: 52px"></div>
+      }
+    </div>
+  } @else if (erreurChargement()) {
+    <p class="vide">{{ erreurChargement() }}</p>
+  } @else {
+    <p class="compte" role="status">
+      {{ 'guichet.histo.nombre' | tn: resultats().length }}
+      @if (filtresActifs()) {
+        <button type="button" class="lien" (click)="effacerFiltres()">
+          {{ 'guichet.histo.effacer' | t }}
+        </button>
+      }
+    </p>
+
+    @if (resultats().length) {
+      <table class="tableau">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'guichet.histo.col.seance' | t }}</th>
+            <th scope="col">{{ 'guichet.histo.col.film' | t }}</th>
+            <th scope="col">{{ 'guichet.histo.salle' | t }}</th>
+            <th scope="col">{{ 'guichet.histo.place' | t }}</th>
+            <th scope="col">{{ 'guichet.histo.col.client' | t }}</th>
+            <th scope="col">{{ 'guichet.histo.col.vente' | t }}</th>
+            <th scope="col">
+              <span class="visuellement-cache">{{ 'guichet.histo.col.action' | t }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of resultats(); track cle(b)) {
+            <tr [class.passee]="b.passee" [class.annule]="b.annuleLe">
+              <td data-col="seance">
+                <strong>{{ b.heure }}</strong>
+                <span class="petit">{{ jour(b) }}</span>
+              </td>
+              <td data-col="film">
+                <strong>{{ titre(b) }}</strong>
+                <span class="petit">{{ 'version.' + b.version | t }}</span>
+              </td>
+              <td data-col="salle">{{ 'commun.salle' | t: { n: b.salle } }}</td>
+              <td data-col="place">
+                @if (b.annuleLe) {
+                  <s class="place">{{ b.place }}</s>
+                } @else {
+                  <strong class="place">{{ b.place }}</strong>
+                }
+                <span class="petit"
+                  >{{ 'guichet.tarif.' + b.tarif | t }} · {{ formaterPrix(b.prix) }}</span
+                >
+              </td>
+              <td data-col="client">
+                {{ client(b) }}
+                @if (b.client) {
+                  <span class="petit">{{ b.client.email }}</span>
+                }
+              </td>
+              <td data-col="vente">
+                {{ vente(b) }}
+                <span class="petit">{{
+                  'guichet.histo.numero' | t: { n: numeroCourt(b.reservationId) }
+                }}</span>
+              </td>
+              <td data-col="action" class="action">
+                @if (b.annuleLe) {
+                  <span class="etat-annule">{{ 'guichet.histo.annuleEtat' | t }}</span>
+                  <span class="petit">{{ annulation(b) }}</span>
+                } @else if (b.passee) {
+                  <span class="petit">{{ 'guichet.histo.passee' | t }}</span>
+                } @else if (aConfirmer() === cle(b)) {
+                  <div
+                    class="confirmer"
+                    role="group"
+                    [attr.aria-label]="'guichet.histo.confirmer' | t: { place: b.place }"
+                  >
+                    <span>{{ 'guichet.histo.confirmer' | t: { place: b.place } }}</span>
+                    <button
+                      type="button"
+                      class="bouton bouton--plein"
+                      [disabled]="enCours() === cle(b)"
+                      [attr.aria-busy]="enCours() === cle(b) || null"
+                      (click)="annuler(b)"
+                    >
+                      {{ 'guichet.histo.oui' | t }}
+                    </button>
+                    <button type="button" class="lien" (click)="aConfirmer.set(null)">
+                      {{ 'guichet.histo.non' | t }}
+                    </button>
+                  </div>
+                } @else {
+                  <button
+                    type="button"
+                    class="bouton annuler"
+                    [attr.aria-label]="
+                      'guichet.histo.annulerBillet' | t: { place: b.place, titre: titre(b) }
+                    "
+                    (click)="demander(b)"
+                  >
+                    {{ 'guichet.histo.annuler' | t }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="vide">
+        {{ (filtresActifs() ? 'guichet.histo.aucunResultat' : 'guichet.histo.aucunBillet') | t }}
+      </p>
+    }
+  }
+</section>

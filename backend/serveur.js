@@ -44,7 +44,7 @@ app.use('/api/avis', routesAvis); // /api/avis
 app.use('/api/comptes', routesComptes); // /api/comptes/inscription, /connexion, /moi
 app.use('/api/messages', routesContact); // /api/messages (formulaire de contact)
 app.use('/api/recherche', routesRecherche); // /api/recherche?q=… (recherche intelligente)
-app.use('/api/guichet', routesGuichet); // /api/guichet/ventes (personnel du cinéma)
+app.use('/api/guichet', routesGuichet); // /api/guichet/ventes, /billets (personnel du cinéma)
 
 // Adresse inconnue
 app.use((req, res) => res.status(404).json({ message: `Aucune route ${req.method} ${req.path}.` }));

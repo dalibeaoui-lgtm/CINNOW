@@ -25,6 +25,7 @@ const TABLES = [
   'commande_articles',
   'commandes',
   'reservation_snacks',
+  'places_annulees',
   'places_reservees',
   'reservations',
   'seances',
