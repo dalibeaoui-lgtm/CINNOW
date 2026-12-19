@@ -4,10 +4,13 @@ import { EnteteGuichet } from '../../components/entete-guichet/entete-guichet';
 import { t } from '../../i18n/langue';
 import { Traduction } from '../../i18n/traduire.pipe';
 import { Catalogue } from '../../services/catalogue';
-import { formaterDate, formaterDuree, seanceEstPassee, versAAAAMMJJ } from '../../utils/formats';
-
-// « Pâte » → « pate » : on compare sans majuscules ni accents
-const simplifier = (texte: string) => texte.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+import {
+  formaterDate,
+  formaterDuree,
+  seanceEstPassee,
+  simplifier,
+  versAAAAMMJJ,
+} from '../../utils/formats';
 
 const NB_JOURS = 7;
 

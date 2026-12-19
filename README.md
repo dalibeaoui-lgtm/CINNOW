@@ -81,7 +81,7 @@ Aucune librairie de style ni d'animation : tout est écrit en SCSS et en TypeScr
 | Paiement | `/paiement` | Carte bancaire, e-Dinar ou au comptoir ; vérification des champs ; récapitulatif. Pour une séance, le panier de la boutique est ajouté : un seul total |
 | Confirmation | `/confirmation` | E-billet avec QR code, téléchargement en PDF, ajout au calendrier (.ics) |
 | Boutique | `/boutique` | Filtres par catégorie, panier (gardé dans le navigateur), commande à retirer au comptoir |
-| Guichet (personnel) | `/guichet`, `/guichet/:seanceId` | Vente de places au comptoir : films du jour → séance → places et tarif de chaque place → encaissement → un billet imprimé par place ([détails](#guichet-personnel-du-cinéma)) |
+| Guichet (personnel) | `/guichet`, `/guichet/:seanceId`, `/guichet/historique` | Vente de places au comptoir : films du jour → séance → places et tarif de chaque place → encaissement → un billet imprimé par place ; historique des billets vendus, avec annulation ([détails](#guichet-personnel-du-cinéma)) |
 | Mon compte | `/mon-compte` | Connexion / inscription, e-billets, **annulation d'une réservation** (jusqu'à 2 h avant), commandes, notation des films vus, **modification et suppression de ses avis**, profil |
 | Actualités | `/actualites` | Article à la une, liste des articles, filtre par thème |
 | Article | `/actualites/:id` | Texte complet, lien vers le film concerné, 3 autres articles à lire |
@@ -148,6 +148,8 @@ et peut aussi **les modifier ou les supprimer** (affichage, création et mise à
 | DELETE 🔒 | `/api/avis/:id` | Supprimer SON avis |
 | GET | `/api/recherche?q=…` | Recherche intelligente : les films qui correspondent à une description |
 | POST 👤 | `/api/guichet/ventes` | Vente au comptoir : places et tarif de chaque place (plein, étudiant, moins de 12 ans) |
+| GET 👤 | `/api/guichet/billets?periode=` | Historique des billets (en ligne et au comptoir) : `a-venir`, `passees` ou `tout` |
+| DELETE 👤 | `/api/guichet/billets/:reservationId/:place` | Annule un billet (une place) : la place redevient libre, le billet est gardé comme « annulé par le cinéma » ; refusé si la séance a commencé |
 
 🔒 : il faut être connecté. 👤 : il faut être connecté avec un compte du personnel (`@cinnow.com`). On peut réserver et commander sans compte, mais l'achat n'apparaît alors
 dans aucun « Mon compte ».
@@ -186,6 +188,14 @@ une interface à part, sans bande-annonce, avis ni boutique.
 5. **Encaisser** : le serveur vérifie et calcule le total, puis la page montre le montant à
    encaisser et **un billet par place** (QR code), imprimés avec la fenêtre d'impression
    (un billet par page, rien d'autre n'est imprimé).
+6. **Historique** (lien dans la barre noire, `/guichet/historique`) : tous les billets vendus, en
+   ligne ou au comptoir, avec le client, le vendeur et le n° de réservation. Recherche par nom du
+   client, film ou n° de réservation, par salle et par place. Le bouton **Annuler** (avec
+   confirmation) libère la place aussitôt et indique le montant à rembourser. Le billet n'est pas
+   effacé : il reste dans la liste, « Annulé », et le spectateur le voit **« Annulé par le
+   cinéma »** dans « Mon compte », avec le montant remboursé. Si toutes les places sont annulées,
+   toute la réservation l'est (snacks compris) : plus de QR code, et plus d'avis possible avec ce
+   billet. Un billet dont la séance a commencé ne peut plus être annulé.
 
 Les places vendues au guichet sont enregistrées comme les réservations en ligne (avec le tarif de
 chaque place et l'employé qui a vendu) : elles sont aussitôt prises sur le site, et **une place
@@ -237,6 +247,7 @@ dans `backend/schema.sql` :
 | `films`, `produits`, `actualites`, `salle` | Le catalogue (copié depuis `backend/donnees/*.json` par `npm run db:installer`). Chaque film a aussi ses acteurs et des mots-clés, pour la recherche intelligente |
 | `seances` | Le programme : 3 séances par jour et par film à l'affiche, dans l'une des 10 salles |
 | `reservations`, `places_reservees`, `reservation_snacks` | Une réservation, ses places et ses snacks |
+| `places_annulees` | Les billets annulés au guichet : la place est retirée de `places_reservees` (elle redevient libre) et gardée ici, avec son prix ; la réservation garde le montant remboursé |
 | `commandes`, `commande_articles` | Les commandes de la boutique |
 | `avis` | Les notes et commentaires des spectateurs |
 | `messages` | Les messages de la page Contact |
@@ -267,15 +278,15 @@ npm run test:api    # tests du serveur (outil de test intégré à Node.js)
 npm run test:tout   # les deux, une seule fois
 ```
 
-- **Site (83 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
-  panier (et son tiroir, qui s'ouvre sans changer de page), barre des étapes, QR code, barre de recherche (dont les suggestions de l'IA, avec un faux
+- **Site (88 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
+  panier (et son tiroir, qui s'ouvre sans changer de page), QR code, barre de recherche (dont les suggestions de l'IA, avec un faux
   serveur), bouton de langue, menu du téléphone,
   barre de chargement, formulaire de contact, modification et suppression des avis, connexion
   (le mot de passe n'est jamais gardé dans le navigateur) et jeton ajouté aux requêtes ; guichet
   (films du jour, places libres, tarif de chaque place, pas de tarif −12 ans après 20 h, billets,
-  place prise entre-temps, accès réservé au personnel).
+  place prise entre-temps, accès réservé au personnel, historique : recherche et annulation d'un billet).
   Les fichiers de test sont à côté du code qu'ils testent (`*.spec.ts`).
-- **Serveur (37 tests)** : catalogue et actualités ; comptes (mot de passe enregistré seulement
+- **Serveur (43 tests)** : catalogue et actualités ; comptes (mot de passe enregistré seulement
   sous forme d'empreinte bcrypt, e-mail unique, mauvais mot de passe et jeton falsifié refusés) ;
   réservations (prix recalculé, **une place ne peut pas être vendue deux fois**, annulation
   seulement par son propriétaire, refusée moins de 2 h avant) ; avis (seulement pour un film vu
@@ -283,7 +294,9 @@ npm run test:tout   # les deux, une seule fois
   recherche intelligente avec le vrai modèle (description en français et en anglais, acteur,
   phrase sans rapport → aucun film) ; guichet (vente refusée sans compte du personnel, prix de
   chaque tarif calculés par le serveur, tarif −12 ans refusé après 20 h, adresses `@cinnow.com`
-  impossibles à créer depuis le site).
+  impossibles à créer depuis le site, historique et annulation d'un billet réservés au personnel,
+  remboursement d'une place, billet annulé gardé dans « Mon compte » comme « annulé par le cinéma »,
+  pas d'avis avec un billet annulé, billet d'une séance passée impossible à annuler).
   Les tests utilisent une copie temporaire des tables (un schéma `test_…`, effacé à la fin) :
   ils ne touchent pas aux vraies réservations.
 
@@ -359,7 +372,7 @@ cinnow/
 │   └── app/
 │       ├── app.routes.ts  Liste des pages et de leurs adresses
 │       ├── app.config.ts  Réglages d'Angular (routeur…)
-│       ├── pages/         Une page = un dossier (14 pages : accueil, fiche-film, reservation, contact, guichet…)
+│       ├── pages/         Une page = un dossier (15 pages : accueil, fiche-film, reservation, contact, guichet…)
 │       ├── components/    Morceaux réutilisés sur plusieurs pages (header, footer, carte-film,
 │       │                  carte-actualite, qr-code, fond-films, barre-navigation,
 │       │                  plan-salle, entete-guichet, tiroir-panier)

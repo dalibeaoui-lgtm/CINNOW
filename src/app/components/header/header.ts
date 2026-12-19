@@ -6,9 +6,7 @@ import { Film } from '../../models/film';
 import { Api } from '../../services/api';
 import { Catalogue } from '../../services/catalogue';
 import { Panier } from '../../services/panier';
-
-// « Pâte » → « pate » : on compare sans majuscules ni accents
-const simplifier = (texte: string) => texte.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+import { simplifier } from '../../utils/formats';
 
 const MAX_RESULTATS = 6;
 // On attend une courte pause dans la frappe avant d'interroger l'IA (pas une requête par lettre)

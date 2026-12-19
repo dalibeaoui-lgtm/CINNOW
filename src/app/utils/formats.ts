@@ -71,3 +71,11 @@ export function etoiles(note: number): string {
   const pleines = Math.round(note);
   return '★'.repeat(pleines) + '☆'.repeat(5 - pleines);
 }
+
+// « Pâte » → « pate » : pour comparer des textes sans majuscules ni accents (recherches)
+export function simplifier(texte: string): string {
+  return texte
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}

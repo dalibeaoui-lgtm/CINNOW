@@ -187,13 +187,16 @@ routeur.delete('/reservations/:id', exigerConnexion, async (req, res) => {
   // La réservation d'un autre compte est « introuvable » : on ne révèle pas qu'elle existe
   const [reservation] = Number.isSafeInteger(id)
     ? await requete(
-        `select r.id, r.total, s.date, s.heure
+        `select r.id, r.total, r.annulee_le, s.date, s.heure
          from reservations r join seances s on s.id = r.seance_id
          where r.id = $1 and r.utilisateur_id = $2`,
         [id, req.utilisateurId],
       )
     : [];
   if (!reservation) return res.status(404).json({ message: 'Réservation introuvable.' });
+  if (reservation.annulee_le) {
+    return res.status(409).json({ message: 'Cette réservation a déjà été annulée par le cinéma.' });
+  }
 
   // new Date('2026-11-20T15:00') : date et heure locales du serveur
   if (new Date(`${reservation.date}T${reservation.heure}`) - Date.now() < DELAI_ANNULATION_MS) {

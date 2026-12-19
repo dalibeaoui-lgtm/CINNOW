@@ -44,10 +44,13 @@
           <p class="message-ok" role="status">{{ messageAnnulation() }}</p>
 
           @for (b of aVenir(); track b.billet.id) {
-            <article class="billet">
+            <article class="billet" [class.billet--annule]="b.billet.annulee">
               <img class="billet__affiche" [src]="b.film.affiche" alt="" width="600" height="900" />
 
               <div class="billet__infos">
+                @if (b.billet.annulee) {
+                  <p class="annule-cinema">{{ 'compte.annuleCinema' | t }}</p>
+                }
                 <p class="etiquette">
                   {{ 'version.' + b.seance.version | t }} ·
                   {{ 'commun.salle' | t: { n: b.seance.salle } }}
@@ -61,25 +64,49 @@
                   }}</span>
                 </p>
                 <dl class="billet__details">
-                  <div>
-                    <dt>{{ 'compte.places' | t }}</dt>
-                    <dd>{{ b.billet.places.join(', ') }}</dd>
-                  </div>
+                  @if (b.billet.places.length) {
+                    <div>
+                      <dt>{{ 'compte.places' | t }}</dt>
+                      <dd>{{ b.billet.places.join(', ') }}</dd>
+                    </div>
+                  }
+                  @if (b.billet.placesAnnulees?.length) {
+                    <!-- Places annulées au guichet : le spectateur voit ce qui s'est passé -->
+                    <div>
+                      <dt>{{ 'compte.annuleCinema' | t }}</dt>
+                      <dd>
+                        <s>{{ b.billet.placesAnnulees!.join(', ') }}</s> ·
+                        {{
+                          'compte.rembourse' | t: { montant: formaterPrix(b.billet.rembourse ?? 0) }
+                        }}
+                      </dd>
+                    </div>
+                  }
                   @if (b.billet.snacks.length) {
                     <div>
                       <dt>{{ 'compte.snacks' | t }}</dt>
-                      <dd>{{ texteArticles(b.billet.snacks) }}</dd>
+                      <dd>
+                        @if (b.billet.annulee) {
+                          <s>{{ texteArticles(b.billet.snacks) }}</s>
+                        } @else {
+                          {{ texteArticles(b.billet.snacks) }}
+                        }
+                      </dd>
                     </div>
                   }
-                  <div>
-                    <dt>{{ 'compte.totalPaye' | t }}</dt>
-                    <dd>{{ formaterPrix(b.billet.total) }}</dd>
-                  </div>
+                  @if (!b.billet.annulee) {
+                    <div>
+                      <dt>{{ 'compte.totalPaye' | t }}</dt>
+                      <dd>{{ formaterPrix(b.billet.total) }}</dd>
+                    </div>
+                  }
                 </dl>
 
                 <!-- Annulation : jusqu'à 2 h avant la séance, avec une étape de confirmation -->
                 <div class="annulation">
-                  @if (billetAAnnuler() === b.billet.id) {
+                  @if (b.billet.annulee) {
+                    <p class="annulation__trop-tard">{{ 'compte.annuleCinemaDetail' | t }}</p>
+                  } @else if (billetAAnnuler() === b.billet.id) {
                     <div
                       class="annulation__confirmation"
                       role="group"
@@ -119,14 +146,21 @@
               </div>
 
               <div class="billet__qr">
-                <app-qr-code
-                  [numero]="b.billet.id"
-                  [label]="'compte.ebilletN' | t: { n: numeroCourt(b.billet.id) }"
-                />
+                @if (b.billet.annulee) {
+                  <!-- Plus de QR code : ce billet ne permet plus d'entrer -->
+                  <p class="billet__annule">{{ 'compte.billetAnnule' | t }}</p>
+                } @else {
+                  <app-qr-code
+                    [numero]="b.billet.id"
+                    [label]="'compte.ebilletN' | t: { n: numeroCourt(b.billet.id) }"
+                  />
+                }
                 <p class="billet__numero">
                   {{ 'compte.numero' | t: { n: numeroCourt(b.billet.id) } }}
                 </p>
-                <p class="etiquette">{{ 'compte.presenter' | t }}</p>
+                @if (!b.billet.annulee) {
+                  <p class="etiquette">{{ 'compte.presenter' | t }}</p>
+                }
               </div>
             </article>
           } @empty {
@@ -150,10 +184,14 @@
                     <p class="passe__titre">{{ b.film.titre }}</p>
                     <p class="passe__date">
                       <span class="majuscule">{{ dateLongue(b.seance.date) }}</span> ·
-                      {{ b.billet.places.join(', ') }}
+                      {{
+                        (b.billet.annulee ? b.billet.placesAnnulees! : b.billet.places).join(', ')
+                      }}
                     </p>
                   </div>
-                  @if (avis) {
+                  @if (b.billet.annulee) {
+                    <p class="annule-cinema">{{ 'compte.annuleCinema' | t }}</p>
+                  } @else if (avis) {
                     <p
                       class="etoiles"
                       role="img"

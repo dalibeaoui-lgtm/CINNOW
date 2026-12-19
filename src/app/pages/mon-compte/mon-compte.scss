@@ -243,6 +243,27 @@
   }
 }
 
+// Billet annulé par le cinéma (au guichet) : même ticket, éteint, avec une étiquette
+.billet--annule .billet__affiche {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.annule-cinema,
+.billet__annule {
+  margin: 0 0 10px;
+  color: var(--rouille);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.billet .annule-cinema,
+.billet__annule {
+  color: var(--or);
+}
+
 .billet__numero {
   margin: 4px 0 0;
   font-size: 11px;

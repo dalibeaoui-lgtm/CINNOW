@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { langueActive, t } from '../i18n/langue';
 import { Actualite } from '../models/actualite';
+import { AnnulationBillet, BilletGuichet, PeriodeBillets } from '../models/billet-guichet';
 import { Avis } from '../models/avis';
 import { Commande } from '../models/commande';
 import { Film } from '../models/film';
@@ -101,6 +102,20 @@ export class Api {
   vendreAuGuichet(seanceId: number, places: { place: string; tarif: Tarif }[]) {
     return firstValueFrom(
       this.http.post<VenteGuichet>(`${API}/guichet/ventes`, { seanceId, places }),
+    );
+  }
+
+  // Guichet : l'historique de tous les billets (en ligne et au comptoir) d'une période
+  billetsGuichet(periode: PeriodeBillets) {
+    return firstValueFrom(
+      this.http.get<BilletGuichet[]>(`${API}/guichet/billets`, { params: { periode } }),
+    );
+  }
+
+  // Guichet : annule un billet (une place). Le serveur libère la place et ajuste la réservation.
+  annulerBillet(reservationId: number, place: string) {
+    return firstValueFrom(
+      this.http.delete<AnnulationBillet>(`${API}/guichet/billets/${reservationId}/${place}`),
     );
   }
 

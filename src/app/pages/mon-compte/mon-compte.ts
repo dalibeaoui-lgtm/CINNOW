@@ -228,9 +228,9 @@ export class MonCompte {
     return this.mesAvis().find(({ avis }) => avis.billetId === idBillet)?.avis;
   }
 
-  // Séances passées pas encore notées
+  // Séances passées pas encore notées (un billet annulé par le cinéma ne permet pas de noter)
   protected readonly aNoter = computed(() =>
-    this.passes().filter(({ billet }) => !this.avisDuBillet(billet.id)),
+    this.passes().filter(({ billet }) => !billet.annulee && !this.avisDuBillet(billet.id)),
   );
 
   // ---------- « Noter ce film » depuis la fiche d'un film (?film=12) ----------
@@ -256,7 +256,7 @@ export class MonCompte {
     const film = this.filmANoter();
     if (!film || this.aNoter().some((b) => b.film.id === film.id)) return null;
     if (this.mesAvis().some(({ avis }) => avis.filmId === film.id)) return { film, cas: 'deja' };
-    const prochaine = this.aVenir().find((b) => b.film.id === film.id);
+    const prochaine = this.aVenir().find((b) => b.film.id === film.id && !b.billet.annulee);
     return prochaine ? { film, cas: 'apres', seance: prochaine.seance } : { film, cas: 'pasVu' };
   });
 

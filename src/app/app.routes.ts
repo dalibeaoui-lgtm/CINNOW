@@ -111,6 +111,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/guichet/guichet').then((m) => m.Guichet),
   },
   {
+    path: 'guichet/historique',
+    title: titre('titre.guichetHistorique'),
+    canActivate: [reservePersonnel],
+    loadComponent: () =>
+      import('./pages/guichet-historique/guichet-historique').then((m) => m.GuichetHistorique),
+  },
+  {
     path: 'guichet/:seanceId',
     title: titreGuichetVente,
     canActivate: [reservePersonnel],

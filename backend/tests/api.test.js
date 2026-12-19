@@ -536,6 +536,162 @@ describe('Guichet (personnel du cinéma)', () => {
     });
     assert.equal(inconnu.status, 400);
   });
+
+  // ---------- Historique des billets ----------
+  const billets = async (jeton, periode = 'a-venir') =>
+    (await envoyer('GET', `/guichet/billets?periode=${periode}`, undefined, jeton)).json();
+  const annuler = (jeton, reservationId, place) =>
+    envoyer('DELETE', `/guichet/billets/${reservationId}/${place}`, undefined, jeton);
+
+  it('réserve l’historique des billets au personnel (401 sans compte, 403 pour un spectateur)', async () => {
+    assert.equal((await fetch(`${API}/guichet/billets`)).status, 401);
+    const { jeton } = await nouveauCompte();
+    assert.equal((await envoyer('GET', '/guichet/billets', undefined, jeton)).status, 403);
+    assert.equal((await annuler(jeton, 1, 'A1')).status, 403);
+  });
+
+  it('l’historique montre les billets en ligne et au comptoir, avec le client et le film', async () => {
+    const jetonPersonnel = await jetonGuichet();
+    const seance = await seanceFuture(true);
+    const { jeton } = await nouveauCompte('Amira', 'Trabelsi');
+    const enLigne = await (
+      await post('/reservations', { seanceId: seance.id, places: ['B2'] }, jeton)
+    ).json();
+    const auComptoir = await (
+      await vendre(jetonPersonnel, {
+        seanceId: seance.id,
+        places: [{ place: 'B3', tarif: 'etudiant' }],
+      })
+    ).json();
+
+    const liste = await billets(jetonPersonnel);
+    const b2 = liste.find((b) => b.reservationId === enLigne.id);
+    assert.equal(b2.place, 'B2');
+    assert.equal(b2.salle, seance.salle);
+    assert.equal(b2.client.prenom, 'Amira');
+    assert.equal(b2.vendeur, null);
+    assert.equal(typeof b2.titre, 'string');
+    const b3 = liste.find((b) => b.reservationId === auComptoir.id);
+    assert.deepEqual([b3.place, b3.tarif, b3.prix, b3.client], ['B3', 'etudiant', 9, null]);
+    assert.equal(b3.vendeur, 'Accueil');
+    assert.ok(liste.every((b) => !b.passee));
+  });
+
+  it('annule un billet : la place se libère, le total baisse, la dernière place annule la réservation', async () => {
+    const jeton = await jetonGuichet();
+    const seance = await seanceFuture(true);
+    const vente = await (
+      await vendre(jeton, {
+        seanceId: seance.id,
+        places: [
+          { place: 'G1', tarif: 'plein' },
+          { place: 'G2', tarif: 'etudiant' },
+        ],
+      })
+    ).json();
+
+    const premiere = await annuler(jeton, vente.id, 'g2'); // minuscule acceptée
+    assert.equal(premiere.status, 200);
+    assert.deepEqual(await premiere.json(), {
+      annule: 'G2',
+      reservationId: vente.id,
+      reservationAnnulee: false,
+      rembourse: 9,
+    });
+    const aJour = await (await fetch(`${API}/seances/${seance.id}`)).json();
+    assert.ok(!aJour.placesOccupees.includes('G2'));
+    assert.ok(aJour.placesOccupees.includes('G1'));
+    const [{ total }] = await requete('select total from reservations where id = $1', [vente.id]);
+    assert.equal(total, 12);
+
+    const derniere = await (await annuler(jeton, vente.id, 'G1')).json();
+    assert.equal(derniere.reservationAnnulee, true);
+    assert.equal(derniere.rembourse, 12);
+    // La réservation est gardée (annulée), avec tout ce qui a été remboursé
+    const [reservation] = await requete(
+      'select total, rembourse, annulee_le from reservations where id = $1',
+      [vente.id],
+    );
+    assert.deepEqual([reservation.total, reservation.rembourse], [0, 21]);
+    assert.ok(reservation.annulee_le);
+    assert.equal((await annuler(jeton, vente.id, 'G1')).status, 404);
+
+    // L'historique montre les deux billets comme annulés, au prix de leur tarif
+    const annules = (await billets(jeton)).filter((b) => b.reservationId === vente.id);
+    assert.deepEqual(
+      annules.map((b) => [b.place, b.prix, Boolean(b.annuleLe)]),
+      [
+        ['G1', 12, true],
+        ['G2', 9, true],
+      ],
+    );
+  });
+
+  it('un billet en ligne annulé au guichet reste dans « Mon compte », marqué annulé par le cinéma', async () => {
+    const jetonPersonnel = await jetonGuichet();
+    const seance = await seanceFuture(true);
+    const { jeton } = await nouveauCompte();
+    const achat = await (
+      await post(
+        '/reservations',
+        { seanceId: seance.id, places: ['E3', 'E4'], snacks: [{ produitId: 1, quantite: 1 }] },
+        jeton,
+      )
+    ).json(); // 2 × 12 + popcorn 7,5 = 31,5 DT
+    const monBillet = async () =>
+      (await (await envoyer('GET', '/comptes/moi', undefined, jeton)).json()).billets.find(
+        (b) => b.id === achat.id,
+      );
+
+    // Une place sur deux : le billet reste valable pour l'autre
+    await annuler(jetonPersonnel, achat.id, 'E4');
+    let billet = await monBillet();
+    assert.deepEqual(
+      [billet.places, billet.placesAnnulees, billet.total, billet.rembourse, billet.annulee],
+      [['E3'], ['E4'], 19.5, 12, false],
+    );
+
+    // La dernière : toute la réservation est annulée, snacks compris
+    const derniere = await (await annuler(jetonPersonnel, achat.id, 'E3')).json();
+    assert.equal(derniere.rembourse, 19.5);
+    billet = await monBillet();
+    assert.deepEqual(
+      [billet.places, billet.placesAnnulees, billet.total, billet.rembourse, billet.annulee],
+      [[], ['E3', 'E4'], 0, 31.5, true],
+    );
+    assert.equal(billet.snacks.length, 1); // on voit encore ce qui avait été commandé
+    // Le spectateur ne peut plus l'annuler lui-même
+    assert.equal(
+      (await envoyer('DELETE', `/reservations/${achat.id}`, undefined, jeton)).status,
+      409,
+    );
+  });
+
+  it('refuse un avis avec un billet annulé par le cinéma', async () => {
+    const { jeton } = await nouveauCompte();
+    const billetId = await billetPasse(jeton);
+    await requete('update reservations set annulee_le = now() where id = $1', [billetId]);
+    const reponse = await post(
+      '/avis',
+      { filmId: 1, billetId, noteFilm: 5, noteService: 5, commentaire: '' },
+      jeton,
+    );
+    assert.equal(reponse.status, 403);
+  });
+
+  it('refuse d’annuler le billet d’une séance déjà passée (410)', async () => {
+    const { jeton } = await nouveauCompte();
+    const reservationId = await billetPasse(jeton);
+    await requete(
+      `insert into places_reservees (seance_id, place, reservation_id)
+       select seance_id, 'A1', id from reservations where id = $1`,
+      [reservationId],
+    );
+    const jetonPersonnel = await jetonGuichet();
+    const passes = await billets(jetonPersonnel, 'passees');
+    assert.ok(passes.some((b) => b.reservationId === reservationId && b.passee));
+    assert.equal((await annuler(jetonPersonnel, reservationId, 'A1')).status, 410);
+  });
 });
 
 // Le vrai modèle d'IA tourne (téléchargé dans backend/.modeles au premier lancement) :
