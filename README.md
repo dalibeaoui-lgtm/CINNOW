@@ -5,6 +5,12 @@ commander ses snacks à l'avance, puis noter le film et le service.
 
 Projet Web — SUP'COM, Groupe 5 : Mouhamed Ali BEAOUI, Ghassen BENKAJI.
 
+**Sommaire :** [Lancer le projet](#lancer-le-projet) · [Choix du framework](#choix-du-framework) ·
+[Fonctionnalités](#fonctionnalités) · [Backend](#backend-nodejs--express) ·
+[Base de données](#base-de-données-postgresql) · [Tests](#tests) ·
+[Accessibilité](#accessibilité) · [Performance](#performance-et-qualité-du-code) ·
+[Organisation des dossiers](#organisation-des-dossiers)
+
 ## Lancer le projet
 
 Il faut [Node.js](https://nodejs.org) (version 22 ou plus) et une base **PostgreSQL** (nous
@@ -27,11 +33,6 @@ une seule fois, dans `backend/.modeles/`). Le site marche déjà pendant ce temp
 
 On peut aussi les lancer séparément, dans deux terminaux : `npm run api` puis `npm start`.
 Pour créer la version de production : `npm run build` (le résultat va dans `dist/`).
-
-```bash
-npm run lint           # vérifie le code avec ESLint (erreurs, imports inutiles, accessibilité des templates)
-npm run format:check   # vérifie la mise en forme avec Prettier
-```
 
 **Pour tester sans vraies données :** tapez `admin` dans les champs de paiement. Dans « Mon compte »,
 le **compte de démonstration** `admin` / `admin` (créé par `npm run db:installer`) a déjà un billet à
@@ -79,8 +80,8 @@ Aucune librairie de style ni d'animation : tout est écrit en SCSS et en TypeScr
 | Fiche film | `/film/:id` | Bande-annonce YouTube, séances des 7 prochains jours, synopsis, avis des spectateurs |
 | Réservation | `/reservation/:seanceId` | Choix des places sur le plan de la salle, snacks en option, total en dinars |
 | Paiement | `/paiement` | Carte bancaire, e-Dinar ou au comptoir ; vérification des champs ; récapitulatif. Pour une séance, le panier de la boutique est ajouté : un seul total |
-| Confirmation | `/confirmation` | E-billet avec QR code, téléchargement en PDF, ajout au calendrier (.ics) |
-| Boutique | `/boutique` | Filtres par catégorie, panier (gardé dans le navigateur), commande à retirer au comptoir |
+| Confirmation | `/confirmation` | E-billet avec QR code (d'illustration), téléchargement en PDF, ajout au calendrier (.ics) |
+| Boutique | `/boutique` | Snacks et boissons, puis les posters rangés comme sur une étagère (au survol, l'affiche s'ouvre) ; panier qui s'ouvre sur le côté sans changer de page (gardé dans le navigateur), commande à retirer au comptoir |
 | Guichet (personnel) | `/guichet`, `/guichet/:seanceId`, `/guichet/historique` | Vente de places au comptoir : films du jour → séance → places et tarif de chaque place → encaissement → un billet imprimé par place ; historique des billets vendus, avec annulation ([détails](#guichet-personnel-du-cinéma)) |
 | Mon compte | `/mon-compte` | Connexion / inscription, e-billets, **annulation d'une réservation** (jusqu'à 2 h avant), commandes, notation des films vus, **modification et suppression de ses avis**, profil |
 | Actualités | `/actualites` | Article à la une, liste des articles, filtre par thème |
@@ -95,14 +96,15 @@ Parcours complet : fiche film → séance → places et snacks → paiement → 
 par titre, réalisateur, genre ou acteur, sans tenir compte des accents ; flèches ↑ ↓ et Entrée pour
 ouvrir la fiche du film. On peut aussi **décrire le film** sans connaître son titre : la
 [recherche intelligente](#recherche-intelligente-ia) propose alors les films qui correspondent
-(« ✨ Suggestions de l'IA »).
+(« Suggestions de l'IA »).
 
 **Paiement simulé :** aucun argent n'est débité et les données de carte ne sont ni envoyées ni
-enregistrées. Il sera remplacé par Stripe en mode test.
+enregistrées. De même, le **QR code** des billets est un dessin d'illustration (toujours le même pour
+un même billet) : il n'est pas lisible par un téléphone.
 
-Le site s'adapte à l'ordinateur, à la tablette et au téléphone. Sur téléphone et tablette (jusqu'à 1200 px), les liens du menu sont
-remplacés par un **bouton ☰** qui ouvre un panneau plein écran (toutes les pages + recherche de films) ;
-il se ferme avec ✕, Échap ou en choisissant une page.
+Le site s'adapte à l'ordinateur, à la tablette et au téléphone. Sur téléphone et tablette
+(jusqu'à 1200 px), les liens du menu sont remplacés par un **bouton ☰** qui ouvre un panneau plein
+écran (toutes les pages + recherche de films) ; il se ferme avec ✕, Échap ou en choisissant une page.
 
 **États de chargement :** rien ne reste figé ou vide pendant que le site attend le serveur.
 
@@ -151,8 +153,8 @@ et peut aussi **les modifier ou les supprimer** (affichage, création et mise à
 | GET 👤 | `/api/guichet/billets?periode=` | Historique des billets (en ligne et au comptoir) : `a-venir`, `passees` ou `tout` |
 | DELETE 👤 | `/api/guichet/billets/:reservationId/:place` | Annule un billet (une place) : la place redevient libre, le billet est gardé comme « annulé par le cinéma » ; refusé si la séance a commencé |
 
-🔒 : il faut être connecté. 👤 : il faut être connecté avec un compte du personnel (`@cinnow.com`). On peut réserver et commander sans compte, mais l'achat n'apparaît alors
-dans aucun « Mon compte ».
+🔒 : il faut être connecté. 👤 : il faut être connecté avec un compte du personnel (`@cinnow.com`).
+On peut réserver et commander sans compte, mais l'achat n'apparaît alors dans aucun « Mon compte ».
 
 ### Comptes (bcrypt + JWT)
 
@@ -273,16 +275,18 @@ Seuls le panier de la boutique et le jeton de connexion restent gardés dans le 
 ## Tests
 
 ```bash
-npm test            # tests du site (Angular + Vitest), relancés à chaque modification
-npm run test:api    # tests du serveur (outil de test intégré à Node.js)
-npm run test:tout   # les deux, une seule fois
+npm test              # tests du site (Angular + Vitest), relancés à chaque modification
+npm run test:api      # tests du serveur (outil de test intégré à Node.js)
+npm run test:tout     # les deux, une seule fois
+npm run lint          # vérifie le code avec ESLint (erreurs, imports inutiles, accessibilité des templates)
+npm run format:check  # vérifie la mise en forme avec Prettier
 ```
 
 - **Site (88 tests)** : fonctions de mise en forme (dates, prix, durées, photos), traductions FR / EN,
-  panier (et son tiroir, qui s'ouvre sans changer de page), QR code, barre de recherche (dont les suggestions de l'IA, avec un faux
-  serveur), bouton de langue, menu du téléphone,
-  barre de chargement, formulaire de contact, modification et suppression des avis, connexion
-  (le mot de passe n'est jamais gardé dans le navigateur) et jeton ajouté aux requêtes ; guichet
+  panier (et son tiroir, qui s'ouvre sans changer de page), QR code, barre de recherche (dont les
+  suggestions de l'IA, avec un faux serveur), bouton de langue, menu du téléphone, barre de
+  chargement, formulaire de contact, modification et suppression des avis, connexion (le mot de
+  passe n'est jamais gardé dans le navigateur) et jeton ajouté aux requêtes ; guichet
   (films du jour, places libres, tarif de chaque place, pas de tarif −12 ans après 20 h, billets,
   place prise entre-temps, accès réservé au personnel, historique : recherche et annulation d'un billet).
   Les fichiers de test sont à côté du code qu'ils testent (`*.spec.ts`).
@@ -302,11 +306,12 @@ npm run test:tout   # les deux, une seule fois
 
 ## Accessibilité
 
-Audit fait avec **axe-core** (règles WCAG 2.1 niveaux A et AA) sur **19 écrans : aucune erreur**.
-Les 10 pages, plus les états qui n'apparaissent qu'après une action : réponses de la FAQ ouvertes,
-squelettes de chargement, confirmation d'annulation, formulaire de notation, modification et
-suppression d'un avis, et sur téléphone le menu ☰ ouvert et sa recherche. ESLint vérifie aussi
-les règles d'accessibilité des templates à chaque `npm run lint`.
+Audit fait avec **axe-core** (règles WCAG 2.1 niveaux A et AA) sur **23 écrans : aucune erreur**.
+Les 15 pages, plus les états qui n'apparaissent qu'après une action : recherche intelligente
+ouverte, places choisies, panier ouvert, réponse de la FAQ ouverte, formulaires de connexion et
+d'inscription, chaque onglet de « Mon compte » (billets, commandes, avis, profil), vente au guichet
+avec places et tarifs, et sur téléphone le menu ☰ ouvert. ESLint vérifie aussi les règles
+d'accessibilité des templates à chaque `npm run lint`.
 
 - Contrastes : textes d'aide en `--gris-doux` (5,4:1 sur blanc) ; bouton « Réserver » sur les photos
   de l'accueil avec un fond sombre flouté (au moins 8,6:1, mesuré sur les photos de tous les films).
@@ -374,12 +379,14 @@ cinnow/
 │       ├── app.config.ts  Réglages d'Angular (routeur…)
 │       ├── pages/         Une page = un dossier (15 pages : accueil, fiche-film, reservation, contact, guichet…)
 │       ├── components/    Morceaux réutilisés sur plusieurs pages (header, footer, carte-film,
-│       │                  carte-actualite, qr-code, fond-films, barre-navigation,
-│       │                  plan-salle, entete-guichet, tiroir-panier)
+│       │                  carte-actualite, qr-code, fond-films, barre-navigation, plan-salle,
+│       │                  entete-guichet, tiroir-panier, etagere-posters)
 │       ├── directives/    Comportements ajoutés aux balises (apparition au défilement)
-│       ├── services/      Appels à l'API (api, catalogue) et état partagé (compte, panier, avis…)
+│       ├── services/      Appels à l'API (api, catalogue) et état partagé (compte, panier, avis…),
+│       │                  détaillés dans services/README.md
 │       ├── models/        Forme des données (Film, Seance, Avis, Reservation…)
 │       ├── i18n/          Traductions : fr.ts, en.ts, langue choisie et filtre « | t »
+│       ├── styles/        Styles partagés : pages sombres de la Réservation et de la vente au guichet
 │       └── utils/         Petites fonctions (formats de date, prix, durée ; tailles des photos ;
 │                          stockage ; mode test)
 ├── proxy.conf.json        En développement, envoie les requêtes /api vers le serveur (port 3000)
@@ -388,7 +395,9 @@ cinnow/
 └── node_modules/          Dépendances installées par npm install (non envoyé sur GitHub)
 ```
 
-Chaque page ou composant a 3 fichiers : `.ts` (logique), `.html` (structure), `.scss` (style).
+Chaque page ou composant a en général 3 fichiers : `.ts` (logique), `.html` (structure), `.scss`
+(style), plus un `.spec.ts` (ses tests) quand il en a. `qr-code` n'a qu'un `.ts` : son HTML
+est écrit directement dedans (`template`).
 
 **Conventions :** noms de fichiers en minuscules avec des tirets (`fiche-film`, `the-odyssey.webp`) ;
 code, commentaires et noms de variables en français.

@@ -1,122 +1,82 @@
 # Contribuer à CINNOW
 
-Merci de votre intérêt pour CINNOW ! Ce document explique comment
-proposer des améliorations au projet.
+Ce document explique comment nous travaillons sur CINNOW : préparer le projet, faire une
+modification, la vérifier et l'ajouter à la branche `main`.
 
-## Avant de commencer
+## Préparer le projet
 
--   Vérifiez que vous disposez des droits d'accès nécessaires au dépôt.
--   Consultez le fichier README et les consignes déjà présentes dans le
-    projet.
--   Si vous avez un doute sur un problème ou une fonctionnalité,
-    échangez d'abord avec les responsables du projet.
+Il faut [Node.js](https://nodejs.org) (version 22 ou plus) et une base PostgreSQL (nous utilisons
+[Neon](https://neon.tech)).
 
-## Installation et préparation de l'environnement
+```bash
+git clone https://github.com/dalibeaoui-lgtm/CINNOW.git
+cd CINNOW
+npm install            # dépendances du site et du serveur
+```
 
-Les commandes exactes peuvent varier selon la structure actuelle du
-projet. Commencez par :
+Copier `backend/.env.example` en `backend/.env`, puis y mettre l'adresse de la base
+(`DATABASE_URL`) et une clé secrète (`JWT_SECRET`). Ce fichier contient des secrets : il ne doit
+**jamais** être envoyé sur GitHub (il est dans `.gitignore`).
 
-1.  Installer les environnements et outils nécessaires au projet.
+```bash
+npm run db:installer   # crée les tables et copie les données d'exemple
+npm run dev            # lance le serveur (port 3000) et le site (http://localhost:4200)
+```
 
-2.  Cloner le dépôt :
+## Faire une modification
 
-    ``` bash
-    git clone https://github.com/dalibeaoui-lgtm/CINNOW.git
-    cd CINNOW
-    ```
+1. Partir de la dernière version de `main` :
 
-3.  Lire le README ainsi que les instructions propres aux différents
-    modules.
+   ```bash
+   git switch main
+   git pull
+   ```
 
-4.  Installer les dépendances dans le répertoire concerné, en utilisant
-    le gestionnaire de paquets et le fichier de verrouillage déjà
-    employés par le projet.
+2. Créer une branche par fonctionnalité, avec un nom clair :
 
-5.  Configurer les variables d'environnement locales à partir du fichier
-    d'exemple fourni, s'il existe. Ne publiez jamais de mots de passe,
-    clés API, jetons ou autres informations confidentielles.
+   ```bash
+   git switch -c feature/nom-de-la-fonctionnalite   # ou docs/… pour la documentation
+   ```
 
-## Réaliser une modification
+3. Faire une modification ciblée, dans le style du projet : une page = un dossier dans
+   `src/app/pages/`, les éléments réutilisés dans `src/app/components/`, les appels au serveur
+   dans `src/app/services/`, les routes de l'API dans `backend/routes/`.
 
-1.  Mettre à jour votre copie locale :
+4. Ajouter les textes affichés dans les deux langues (`src/app/i18n/fr.ts` et `en.ts`).
 
-    ``` bash
-    git pull
-    ```
+## Vérifier avant de valider
 
-2.  Créer une branche avec un nom explicite :
+```bash
+npm run lint           # ESLint : erreurs, imports inutiles, accessibilité des templates
+npm run format:check   # Prettier : mise en forme du code
+npm run test:tout      # tests du site et du serveur
+```
 
-    ``` bash
-    git switch -c docs/description-de-la-modification
-    ```
+Tout doit passer avant de valider. Ajouter ou mettre à jour les tests quand le comportement change.
 
-3.  Effectuer une modification ciblée répondant à un besoin précis.
+## Messages de commit
 
-4.  Exécuter les vérifications prévues par le projet (tests, analyse du
-    code, formatage, etc.).
+Un message court, en français, qui dit ce que la modification apporte. Exemples tirés du projet :
 
-5.  Vérifier les modifications avant de les valider :
+- `ajout de la recherche intelligente`
+- `Réservation, paiement et confirmation`
+- `Correction des contrastes`
+- `README : pages, API et dépendances à jour`
 
-    ``` bash
-    git status
-    git diff
-    ```
+## Ajouter la modification à `main`
 
-## Conventions de messages de commit
+```bash
+git switch main
+git merge --no-ff feature/nom-de-la-fonctionnalite -m "Fusion de feature/nom-de-la-fonctionnalite dans main"
+git push origin main
+```
 
-Rédigez un message court et explicite. Exemples :
+`--no-ff` garde une trace de chaque fonctionnalité dans l'historique. Avant d'envoyer, faire
+`git pull` pour récupérer le travail de l'autre membre de l'équipe.
 
--   `docs: clarifier les instructions d'installation`
--   `fix: gérer les résultats de recherche vides`
--   `feat: ajouter un message de confirmation de réservation`
--   `test: tester la validation de l'inscription`
+## Bonnes pratiques
 
-Choisissez un préfixe qui décrit réellement la modification. N'utilisez
-pas `feat` ou `fix` pour une modification qui concerne uniquement la
-documentation.
-
-## Soumettre une pull request
-
-1.  Envoyer votre branche vers GitHub :
-
-    ``` bash
-    git push -u origin docs/description-de-la-modification
-    ```
-
-2.  Ouvrir une pull request vers la branche principale du dépôt.
-
-3.  Décrire clairement :
-
-    -   Les modifications effectuées.
-    -   Leur utilité.
-    -   Les tests et vérifications réalisés.
-
-4.  Ajouter un lien vers le ticket associé, s'il existe, et des captures
-    d'écran pour les modifications d'interface lorsque cela est
-    pertinent.
-
-5.  Prendre en compte les remarques de revue et mettre à jour la pull
-    request si nécessaire.
-
-## Bonnes pratiques de contribution
-
--   Privilégiez des modifications ciblées et cohérentes avec le style du
-    projet.
--   Évitez les changements de formatage ou les refactorisations sans
-    rapport avec votre contribution.
--   Ajoutez ou mettez à jour les tests lorsque le comportement de
-    l'application change.
--   Actualisez la documentation lorsque les procédures d'installation ou
-    les fonctionnalités visibles par les utilisateurs évoluent.
--   Ne publiez pas de fichiers générés, de configurations locales ou de
-    données confidentielles, sauf si le projet le demande explicitement.
--   Adoptez une attitude respectueuse et constructive lors des revues de
-    code.
-
-## Besoin d'aide ?
-
-Si vous ne savez pas comment configurer le projet ou où intégrer une
-modification, contactez les responsables du dépôt avant d'entreprendre
-un changement important.
-
-Merci de contribuer à l'amélioration de CINNOW !
+- Ne jamais publier de mots de passe, de clés ou de fichiers générés (`node_modules/`, `dist/`,
+  `backend/.modeles/`).
+- Mettre à jour le README quand l'installation ou les fonctionnalités changent.
+- Éviter les changements de mise en forme sans rapport avec la modification.
