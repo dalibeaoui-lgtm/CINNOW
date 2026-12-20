@@ -3,8 +3,8 @@ import { Traduction } from '../../i18n/traduire.pipe';
 
 const TAILLE = 21; // un QR code « version 1 » fait 21 × 21 cases
 
-// Faux QR code (dessin seulement), toujours le même pour un même numéro.
-// Un vrai QR code, lisible par un téléphone, sera généré par le backend.
+// QR code d'illustration : un dessin, toujours le même pour un même numéro de billet.
+// Il n'est pas lisible par un téléphone (site de démonstration, comme le paiement simulé).
 // Utilisation : <app-qr-code [numero]="billet.id" label="E-billet n° 48213" />
 @Component({
   selector: 'app-qr-code',
