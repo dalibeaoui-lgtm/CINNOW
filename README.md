@@ -5,6 +5,9 @@ commander ses snacks à l'avance, puis noter le film et le service.
 
 Projet Web — SUP'COM, Groupe 5 : Mouhamed Ali BEAOUI, Ghassen BENKAJI.
 
+**Vidéo de démonstration :** [youtu.be/cXtkuDgoitg](https://youtu.be/cXtkuDgoitg) (5 min 38 : le site,
+le serveur et la base de données en action).
+
 **Sommaire :** [Lancer le projet](#lancer-le-projet) · [Choix du framework](#choix-du-framework) ·
 [Fonctionnalités](#fonctionnalités) · [Backend](#backend-nodejs--express) ·
 [Base de données](#base-de-données-postgresql) · [Tests](#tests) ·
